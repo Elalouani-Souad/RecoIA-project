@@ -90,6 +90,9 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/uploads/**")
                 .permitAll()
 
+                        .requestMatchers("/graphql").authenticated()
+                        .requestMatchers("/error").permitAll()
+
                 // Toute autre requête nécessite une authentification
                 .anyRequest().authenticated()
             )

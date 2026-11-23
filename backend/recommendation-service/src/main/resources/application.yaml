@@ -3,6 +3,11 @@ spring:
   application:
     name: recommendation-service
 
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:configserver:http://localhost:8888
+
   datasource:
     url: jdbc:mysql://localhost:3306/recoia_recommendations?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC
     username: root
@@ -19,10 +24,18 @@ spring:
 server:
   port: 8084
 
+jwt:
+  secret: ${JWT_SECRET}
+
+groq:
+  api:
+    key: ${GROQ_API_KEY}
+    url: https://api.groq.com/openai/v1/chat/completions
+    model: openai/gpt-oss-20b
+
 eureka:
   client:
     service-url:
       defaultZone: http://localhost:8761/eureka/
     register-with-eureka: true
     fetch-registry: true
-

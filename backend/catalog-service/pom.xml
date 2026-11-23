@@ -44,6 +44,10 @@
 			<artifactId>spring-boot-starter-webmvc</artifactId>
 		</dependency>
 		<dependency>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-starter-graphql</artifactId>
+		</dependency>
+		<dependency>
 			<groupId>org.springframework.cloud</groupId>
 			<artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
 		</dependency>
@@ -75,6 +79,12 @@
 		</dependency>
 
 		<dependency>
+				<groupId>org.springframework.cloud</groupId>
+				<artifactId>spring-cloud-starter-config</artifactId>
+		</dependency>
+
+
+		<dependency>
 				<groupId>org.apache.commons</groupId>
 				<artifactId>commons-csv</artifactId>
 				<version>1.14.1</version>
@@ -103,6 +113,31 @@
 				<artifactId>jjwt-jackson</artifactId>
 				<version>0.12.6</version>
 				<scope>runtime</scope>
+		</dependency>
+		<!-- gRPC -->
+		<dependency>
+				<groupId>io.grpc</groupId>
+				<artifactId>grpc-netty-shaded</artifactId>
+				<version>1.68.1</version>
+		</dependency>
+
+		<dependency>
+				<groupId>io.grpc</groupId>
+				<artifactId>grpc-protobuf</artifactId>
+				<version>1.68.1</version>
+		</dependency>
+
+		<dependency>
+				<groupId>io.grpc</groupId>
+				<artifactId>grpc-stub</artifactId>
+				<version>1.68.1</version>
+		</dependency>
+
+		<!-- Annotations nécessaires au code généré -->
+		<dependency>
+				<groupId>javax.annotation</groupId>
+				<artifactId>javax.annotation-api</artifactId>
+				<version>1.3.2</version>
 		</dependency>
 
 	</dependencies>
@@ -159,6 +194,36 @@
 						</configuration>
 					</execution>
 				</executions>
+			</plugin>
+
+			<plugin>
+					<groupId>org.xolstice.maven.plugins</groupId>
+					<artifactId>protobuf-maven-plugin</artifactId>
+					<version>0.6.1</version>
+					<configuration>
+							<protocArtifact>
+									com.google.protobuf:protoc:3.25.5:exe:${os.detected.classifier}
+							</protocArtifact>
+							<pluginId>grpc-java</pluginId>
+							<pluginArtifact>
+									io.grpc:protoc-gen-grpc-java:1.68.1:exe:${os.detected.classifier}
+							</pluginArtifact>
+					</configuration>
+					<executions>
+							<execution>
+									<goals>
+											<goal>compile</goal>
+											<goal>compile-custom</goal>
+									</goals>
+							</execution>
+					</executions>
+			</plugin>
+
+			<plugin>
+					<groupId>kr.motd.maven</groupId>
+					<artifactId>os-maven-plugin</artifactId>
+					<version>1.7.1</version>
+					<extensions>true</extensions>
 			</plugin>
 		</plugins>
 	</build>

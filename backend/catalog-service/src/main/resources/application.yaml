@@ -3,7 +3,12 @@ spring:
     name: catalog-service
 
   config:
-    import: optional:file:.env[.properties]
+    import:
+      - optional:file:.env[.properties]
+      - optional:configserver:http://localhost:8888
+  graphql:
+    graphiql:
+      enabled: true
 
   datasource:
     url: jdbc:mysql://localhost:3306/recoia_catalog?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC
@@ -33,3 +38,7 @@ file:
 
 jwt:
   secret: ${JWT_SECRET}
+
+logging:
+  level:
+    org.springframework.security: TRACE

@@ -1,0 +1,17 @@
+type Query {
+    formations: [FormationResponse!]!
+    formationById(id: ID!): FormationResponse
+    formationsByCategory(categoryId: ID!): [FormationResponse!]!
+}
+
+type FormationResponse {
+    id: ID!
+    title: String
+    description: String
+    imageUrl: String
+    level: String
+    durationHours: Int
+    categoryId: ID
+    categoryName: String
+    createdAt: String
+}

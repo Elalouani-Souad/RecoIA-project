@@ -1,0 +1,41 @@
+package com.recoia.activity.service;
+
+import com.recoia.activity.entity.ConsultationHistory;
+import com.recoia.activity.repository.ConsultationHistoryRepository;
+
+import org.springframework.stereotype.Service;
+import java.util.List;
+
+@Service
+public class ConsultationHistoryService {
+
+    private final ConsultationHistoryRepository historyRepository;
+
+    public ConsultationHistoryService(
+            ConsultationHistoryRepository historyRepository) {
+        this.historyRepository = historyRepository;
+    }
+
+    // Récupérer l'historique d'un étudiant
+    public List<ConsultationHistory> getHistory(Long userId) {
+        return historyRepository.findByUserId(userId);
+    }
+
+    // Enregistrer une consultation
+    public ConsultationHistory addConsultation(
+            Long userId, Long formationId) {
+
+        ConsultationHistory consultation =
+                new ConsultationHistory(userId, formationId);
+
+        return historyRepository.save(consultation);
+    }
+
+    // Récupérer les consultations d'une formation précise
+    public List<ConsultationHistory> getFormationHistory(
+            Long userId, Long formationId) {
+
+        return historyRepository.findByUserIdAndFormationId(
+                userId, formationId);
+    }
+}

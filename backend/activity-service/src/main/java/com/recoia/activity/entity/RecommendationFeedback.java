@@ -1,6 +1,7 @@
 package com.recoia.activity.entity;
 import lombok.Getter;
 import lombok.Setter;
+import jakarta.persistence.UniqueConstraint;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
@@ -8,7 +9,9 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @Entity
-@Table(name = "recommendation_feedback")
+@Table(name = "recommendation_feedback", uniqueConstraints = {
+        @UniqueConstraint(columnNames = { "userId", "formationId" })
+})
 public class RecommendationFeedback {
 
     @Id

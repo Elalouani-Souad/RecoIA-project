@@ -1,0 +1,223 @@
+<div class="dashboard-container">
+  <!-- Barre latérale -->
+  <app-sidebar></app-sidebar>
+
+  <!-- Contenu principal -->
+  <main class="main-content">
+
+    <header class="page-header">
+      <div>
+        <h1>Explorer les formations</h1>
+        <p>Découvrez et développez vos compétences avec RecoIA.</p>
+      </div>
+    </header>
+
+    <!-- Catalogue -->
+    <section class="formations-section" *ngIf="!formationSelectionnee; else detailsFormation">
+
+      <div class="section-header">
+        <div>
+          <h2>Toutes les formations</h2>
+          <p>Découvrez notre catalogue de formations disponibles.</p>
+        </div>
+
+        <span class="formations-count">
+          {{ formations.length }} formations
+        </span>
+      </div>
+
+      <!-- Barre de recherche -->
+      <div class="search-container">
+
+        <div class="search-row">
+          <input
+            type="text"
+            [(ngModel)]="motRecherche"
+            (ngModelChange)="rechercherFormations()"
+            placeholder="Rechercher une formation..."
+            class="search-input"
+          >
+
+          <button type="button" class="search-button">
+            <span>⌕</span>
+          </button>
+        </div>
+
+        <div class="filters-container">
+
+          <select
+            [(ngModel)]="categorieSelectionnee"
+            (ngModelChange)="rechercherFormations()"
+            class="filter-select"
+          >
+            <option [ngValue]="null">Toutes les catégories</option>
+
+            <option *ngFor="let category of categories" [ngValue]="category.id">
+              {{ category.name }}
+            </option>
+          </select>
+
+          <select
+            [(ngModel)]="niveauSelectionne"
+            (ngModelChange)="rechercherFormations()"
+            class="filter-select"
+          >
+            <option value="">Tous les niveaux</option>
+            <option value="Débutant">Débutant</option>
+            <option value="Intermédiaire">Intermédiaire</option>
+            <option value="Avancé">Avancé</option>
+          </select>
+
+        </div>
+
+      </div>
+
+      <!-- Les cartes de formations -->
+      <div class="formations-grid">
+
+        <div class="formation-card" *ngFor="let formation of formations">
+
+          <div class="formation-image">
+
+            <img
+              *ngIf="formation.imageUrl; else defaultImage"
+              [src]="'http://localhost:8080' + formation.imageUrl"
+              [alt]="formation.title"
+            >
+
+            <ng-template #defaultImage>
+              <div class="image-placeholder">📚</div>
+            </ng-template>
+
+          </div>
+
+          <div class="formation-info">
+
+            <span class="formation-category">
+              {{ formation.categoryName }}
+            </span>
+
+            <h3>{{ formation.title }}</h3>
+
+            <p class="formation-description">
+              {{ formation.description }}
+            </p>
+
+            <div class="formation-details">
+              <span>📊 {{ formation.level }}</span>
+              <span>◷ {{ formation.durationHours }} heures</span>
+            </div>
+
+            <button type="button" class="details-button"
+              (click)="consulterFormation(formation)">
+              Consulter la formation
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+    <ng-template #detailsFormation>
+      <section class="formation-detail-section">
+
+        <button
+          type="button"
+          class="back-button"
+          (click)="retourFormations()">
+          ← Retour aux formations
+        </button>
+
+        <div class="formation-detail-card">
+
+          <div class="formation-detail-image">
+            <img
+              *ngIf="formationSelectionnee?.imageUrl; else defaultDetailImage"
+              [src]="'http://localhost:8080' + formationSelectionnee?.imageUrl"
+              [alt]="formationSelectionnee?.title"
+            >
+
+            <ng-template #defaultDetailImage>
+              <div class="image-placeholder">📚</div>
+            </ng-template>
+          </div>
+
+          <div class="formation-detail-info">
+            
+            <div class="formation-detail-header">
+
+              <!-- Catégorie et titre -->
+              <div class="formation-title-group">
+
+                <span class="formation-category">
+                  {{ formationSelectionnee?.categoryName }}
+                </span>
+
+                <h1>{{ formationSelectionnee?.title }}</h1>
+
+              </div>
+
+              <!-- Évaluation -->
+              <div class="rating-section">
+
+                <h3>Votre évaluation</h3>
+
+                <div class="rating-stars">
+
+                  <span
+                    *ngFor="let star of [1, 2, 3, 4, 5]"
+                    (click)="noterFormation(star)"
+                    [class.active]="star <= noteSelectionnee">
+                    ★
+                  </span>
+
+                </div>
+
+                <p *ngIf="maNote > 0">
+                  Votre note : {{ maNote }}/5
+                </p>
+
+                <p *ngIf="maNote === 0">
+                  Non évaluée
+                </p>
+
+              </div>
+
+            </div>
+
+            <p>{{ formationSelectionnee?.description }}</p>
+
+            <div class="formation-details">
+              <span>📊 Niveau : {{ formationSelectionnee?.level }}</span>
+              <span>◷ Durée : {{ formationSelectionnee?.durationHours }} heures</span>
+            </div>
+
+
+            <button
+              type="button"
+              class="favorite-button"
+              (click)="ajouterAuxFavoris()">
+
+              <span *ngIf="!estFavorite(formationSelectionnee!.id)">
+                ♡ Ajouter aux favoris
+              </span>
+
+              <span *ngIf="estFavorite(formationSelectionnee!.id)">
+                ♥ Retirer des favoris
+              </span>
+
+            </button>
+
+          </div>
+
+        </div>
+
+      </section>
+
+    </ng-template>
+
+  </main>
+
+</div>

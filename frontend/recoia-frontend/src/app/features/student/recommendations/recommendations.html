@@ -1,0 +1,136 @@
+
+<div class="page-container">
+
+  <!-- Sidebar -->
+  <app-sidebar></app-sidebar>
+
+  <main class="main-content">
+
+    <!-- En-tête -->
+    <div class="page-header">
+      <div>
+        <h1>Mes recommandations</h1>
+        <p>Découvrez les formations sélectionnées spécialement pour vous grâce à l'intelligence artificielle.</p>
+      </div>
+
+      <button
+        type="button"
+        class="generate-button"
+        (click)="genererRecommandations()"
+        [disabled]="generationEnCours">
+
+        <span *ngIf="!generationEnCours">✨ Générer mes recommandations</span>
+        <span *ngIf="generationEnCours">Génération en cours...</span>
+
+      </button>
+    </div>
+
+    <!-- Chargement -->
+    <div class="loading-message" *ngIf="chargement">
+      Chargement de vos recommandations...
+    </div>
+
+    <!-- Erreur -->
+    <div class="error-message" *ngIf="messageErreur">
+      {{ messageErreur }}
+    </div>
+
+    <!-- Liste des recommandations -->
+    <div class="recommendations-grid"
+         *ngIf="!chargement && recommendations.length > 0">
+
+      <div class="recommendation-card"
+           *ngFor="let recommendation of recommendations">
+
+        <div class="recommendation-info">
+
+          <span class="recommendation-category">
+            {{ recommendation.categoryName }}
+          </span>
+
+          <h3>{{ recommendation.formationTitle }}</h3>
+
+          <p class="recommendation-description">
+            {{ recommendation.formationDescription }}
+          </p>
+
+          <div class="formation-details">
+            <span>📊 {{ recommendation.level }}</span>
+            <span>◷ {{ recommendation.durationHours }} heures</span>
+          </div>
+
+          <div class="recommendation-score">
+            Pertinence :
+            {{ recommendation.score * 100 | number:'1.0-0' }}%
+          </div>
+
+          <div class="recommendation-explanation">
+            <strong>Pourquoi cette formation ?</strong>
+            <p>{{ recommendation.explanation }}</p>
+          </div>
+
+          <div class="recommendation-feedback">
+
+            <h4>Cette recommandation vous convient-elle ?</h4>
+
+            <div class="feedback-buttons">
+
+              <button
+                type="button"
+                class="feedback-button accept-button"
+                [class.selected]="feedbacks.find(f => f.formationId === recommendation.formationId)?.status === 'ACCEPTED'"
+                [disabled]="feedbackEnCours === recommendation.formationId"
+                (click)="donnerFeedback(recommendation.formationId, 'ACCEPTED')">
+
+                👍 Accepter
+              </button>
+
+              <button
+                type="button"
+                class="feedback-button reject-button"
+                [class.selected]="feedbacks.find(f => f.formationId === recommendation.formationId)?.status === 'REJECTED'"
+                [disabled]="feedbackEnCours === recommendation.formationId"
+                (click)="donnerFeedback(recommendation.formationId, 'REJECTED')">
+
+                👎 Rejeter
+              </button>
+
+            </div>
+
+            <p class="feedback-error" *ngIf="messageFeedbackErreur">
+              {{ messageFeedbackErreur }}
+            </p>
+
+          </div>
+
+          <button
+            type="button"
+            class="details-button"
+            [routerLink]="['/student/formations']"
+            [queryParams]="{ id: recommendation.formationId }">
+
+            Consulter la formation
+          </button>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Aucune recommandation -->
+    <div class="empty-message"
+         *ngIf="!chargement && recommendations.length === 0 && !messageErreur">
+
+      <div class="empty-icon">🤖</div>
+
+      <h2>Aucune recommandation pour le moment</h2>
+
+      <p>
+        Générez vos recommandations personnalisées pour découvrir
+        les formations qui correspondent à vos intérêts.
+      </p>
+
+    </div>
+
+  </main>
+</div>

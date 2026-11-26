@@ -1,0 +1,249 @@
+<div class="dashboard-container">
+    <!-- Fenêtre obligatoire de complétion du profil -->
+  <div class="profile-overlay" *ngIf="afficherFormulaireProfil">
+
+    <div class="profile-modal">
+
+      <!-- En-tête -->
+      <div class="modal-header">
+        <div class="modal-icon">🎓</div>
+
+        <h2>Bienvenue sur RecoIA !</h2>
+
+        <p>
+          Pour vous proposer des formations adaptées à votre parcours,
+          veuillez compléter les informations suivantes.
+        </p>
+      </div>
+
+      <!-- Message d'erreur -->
+      <div class="error-message" *ngIf="errorProfileMessage">
+        {{ errorProfileMessage }}
+      </div>
+
+      <!-- Message de réussite -->
+      <div class="success-message" *ngIf="successProfileMessage">
+        {{ successProfileMessage }}
+      </div>
+
+      <!-- Niveau d'études -->
+      <div class="form-group">
+
+        <label>Niveau d'études <span>*</span></label>
+
+        <select [(ngModel)]="profile.educationLevel">
+
+          <option value="">Sélectionnez votre niveau</option>
+          <option value="Secondaire">Secondaire</option>
+          <option value="Baccalauréat">Baccalauréat</option>
+          <option value="Licence">Licence</option>
+          <option value="Master">Master</option>
+          <option value="Doctorat">Doctorat</option>
+          <option value="Autre">Autre</option>
+
+        </select>
+
+      </div>
+
+      <!-- Filière d'études -->
+      <div class="form-group">
+
+        <label>Filière d'études <span>*</span></label>
+
+        <input
+          type="text"
+          [(ngModel)]="profile.fieldOfStudy"
+          placeholder="Ex. : Informatique, Mathématiques..."
+        >
+
+      </div>
+
+      <!-- Centres d'intérêt -->
+      <div class="form-group">
+
+        <label>Vos centres d'intérêt <span>*</span></label>
+
+        <p class="field-description">
+          Sélectionnez au moins un domaine qui vous intéresse.
+        </p>
+
+        <div class="interests-grid">
+
+          <label
+            class="interest-item"
+            *ngFor="let category of categories"
+            [class.selected]="selectedCategoryIds.includes(category.id)"
+          >
+
+            <input
+              type="checkbox"
+              [checked]="selectedCategoryIds.includes(category.id)"
+              (change)="toggleInterest(category.id)"
+            >
+
+            <span>{{ category.name }}</span>
+
+          </label>
+
+        </div>
+
+      </div>
+
+      <!-- Bouton d'enregistrement -->
+      <button
+        type="button"
+        class="save-profile-button"
+        (click)="enregistrerProfilInitial()"
+        [disabled]="isLoadingProfile"
+      >
+        {{ isLoadingProfile ? 'Enregistrement...' : 'Enregistrer mon profil' }}
+      </button>
+
+      <p class="required-note">
+        * Tous les champs sont obligatoires.
+      </p>
+
+    </div>
+
+  </div>
+
+  <!-- Barre latérale -->
+  <app-sidebar></app-sidebar>
+
+  <!-- Contenu principal -->
+  <main class="main-content">
+
+    <!-- En-tête -->
+    <header class="topbar">
+      <div>
+        <h2>Tableau de bord</h2>
+        <p>Bienvenue dans votre espace étudiant</p>
+      </div>
+
+      <div class="user-info">
+        <div class="user-avatar">
+          {{ username.charAt(0).toUpperCase() }}
+        </div>
+
+        <span>{{ username }}</span>
+      </div>
+    </header>
+
+
+    <!-- Message de bienvenue -->
+    <section class="welcome-section">
+
+      <div>
+        <h1>Bonjour, {{ username }} ! 👋</h1>
+
+        <p>
+          Prêt à découvrir les formations qui correspondent à vos objectifs ?
+        </p>
+      </div>
+
+      <div class="welcome-icon">🎓</div>
+
+    </section>
+
+
+    <!-- Statistiques -->
+    <section class="stats-section">
+
+      <div class="stat-card">
+        <div class="stat-icon purple">▤</div>
+        <div>
+          <h3>{{ nombreFormationsConsultees }}</h3>
+          <p>Formations consultées</p>
+        </div>
+      </div>
+
+      <!-- Nombre de recommandations -->
+      <div class="stat-card">
+        <div class="stat-icon pink">✧</div>
+        <div>
+          <h3>{{ nombreRecommandations }}</h3>
+          <p>Recommandations reçues</p>
+        </div>
+      </div>
+
+      <!-- Nombre de favoris -->
+      <div class="stat-card">
+        <div class="stat-icon blue">♥</div>
+        <div>
+          <h3>{{ nombreFavoris }}</h3>
+          <p>Mes favoris</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Formations -->
+    <section class="formations-section">
+
+      <div class="section-header">
+        <div>
+          <h2>Explorer les formations</h2>
+          <p>Découvrez les formations disponibles sur RecoIA.</p>
+        </div>
+
+        <a routerLink="/student/formations" class="view-all">
+          Voir tout →
+        </a>
+      </div>
+
+      <!-- Afficher les trois dernières formations consultées -->
+      <div class="formations-grid" *ngIf="formationsRecentes.length > 0">
+
+        <div class="formation-card" *ngFor="let formation of formationsRecentes">
+
+          <div class="formation-image">
+
+            <img
+              *ngIf="formation.imageUrl; else defaultImage"
+              [src]="'http://localhost:8080' + formation.imageUrl"
+              [alt]="formation.title"
+            >
+
+            <ng-template #defaultImage>
+              <div class="default-image">📚</div>
+            </ng-template>
+
+          </div>
+
+          <div class="formation-info">
+
+            <h3>{{ formation.title }}</h3>
+
+            <p>{{ formation.description }}</p>
+
+            <div class="formation-details">
+              <span>{{ formation.level }}</span>
+              <span>{{ formation.durationHours }} heures</span>
+            </div>
+
+            <a
+              routerLink="/student/formations"
+              [queryParams]="{ id: formation.id }"
+              class="view-formation">
+              Consulter la formation →
+            </a>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Afficher ce message si aucune formation n'a été consultée -->
+      <div class="empty-state" *ngIf="formationsRecentes.length === 0">
+
+        <div class="empty-icon">📚</div>
+
+        <h3>Aucune formation affichée pour le moment</h3>
+
+        <p>Les formations disponibles apparaîtront ici.</p>
+
+      </div>
+
+    </section>
+  </main>
+</div>

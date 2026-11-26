@@ -1,0 +1,219 @@
+<div class="profile-container">
+
+  <app-sidebar></app-sidebar>
+
+  <main class="main-content">
+
+    <!-- En-tête -->
+    <header class="topbar">
+      <div>
+        <h2>Mon profil</h2>
+        <p>Gérez vos informations personnelles et académiques.</p>
+      </div>
+    </header>
+
+    <!-- Messages -->
+    <div class="success-message" *ngIf="successMessage">
+      {{ successMessage }}
+    </div>
+
+    <div class="error-message" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <!-- Informations personnelles -->
+    <section class="profile-section">
+
+      <div class="section-title">
+        <div class="section-icon">👤</div>
+        <div>
+          <h3>Informations personnelles</h3>
+          <p>Vos informations de compte.</p>
+        </div>
+      </div>
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label>Nom d'utilisateur</label>
+          <input
+            type="text"
+            [(ngModel)]="username"
+            placeholder="Votre nom d'utilisateur"
+          >
+        </div>
+
+        <div class="form-group">
+          <label>Adresse e-mail</label>
+          <input
+            type="email"
+            [(ngModel)]="email"
+            placeholder="Votre adresse e-mail"
+          >
+        </div>
+
+      </div>
+
+      <div class="section-footer">
+        <button
+          type="button"
+          class="save-button"
+          (click)="enregistrerInformationsPersonnelles()"
+          [disabled]="isLoading"
+        >
+          {{ isLoading ? 'Enregistrement...' : 'Enregistrer les informations' }}
+        </button>
+      </div>
+
+      <!-- Modification du mot de passe -->
+      <div class="password-section">
+
+        <h3>Modifier le mot de passe</h3>
+
+        <p class="section-description">
+          Pour modifier votre mot de passe, renseignez votre ancien mot de passe
+          puis choisissez un nouveau mot de passe.
+        </p>
+
+        <div class="form-group">
+          <label>Ancien mot de passe</label>
+
+          <input
+            type="password"
+            [(ngModel)]="currentPassword"
+            placeholder="Saisissez votre ancien mot de passe"
+          >
+        </div>
+
+        <div class="form-group">
+          <label>Nouveau mot de passe</label>
+
+          <input
+            type="password"
+            [(ngModel)]="newPassword"
+            placeholder="Minimum 8 caractères"
+          >
+        </div>
+
+        <div class="form-group">
+          <label>Confirmer le nouveau mot de passe</label>
+
+          <input
+            type="password"
+            [(ngModel)]="confirmNewPassword"
+            placeholder="Confirmez votre nouveau mot de passe"
+          >
+        </div>
+
+        <button
+          type="button"
+          class="save-button"
+          (click)="enregistrerMotDePasse()"
+          [disabled]="isLoading"
+        >
+          {{ isLoading ? 'Enregistrement...' : 'Modifier le mot de passe' }}
+        </button>
+
+      </div>
+
+    </section>
+
+    <!-- Profil académique -->
+    <section class="profile-section">
+
+      <div class="section-title">
+        <div class="section-icon">🎓</div>
+        <div>
+          <h3>Profil académique</h3>
+          <p>Renseignez votre parcours universitaire.</p>
+        </div>
+      </div>
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label>Niveau d'études</label>
+
+          <select [(ngModel)]="profile.educationLevel">
+            <option value="">Sélectionnez votre niveau</option>
+            <option value="Secondaire">Secondaire</option>
+            <option value="Baccalauréat">Baccalauréat</option>
+            <option value="Licence">Licence</option>
+            <option value="Master">Master</option>
+            <option value="Doctorat">Doctorat</option>
+            <option value="Autre">Autre</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Domaine d'études</label>
+
+          <input
+            type="text"
+            [(ngModel)]="profile.fieldOfStudy"
+            placeholder="Exemple : Informatique"
+          >
+        </div>
+
+      </div>
+
+      <div class="section-footer">
+        <button
+          type="button"
+          class="save-button"
+          (click)="enregistrerProfil()"
+          [disabled]="isLoading"
+        >
+          {{ isLoading ? 'Enregistrement...' : 'Enregistrer le profil académique' }}
+        </button>
+      </div>
+
+    </section>
+
+    <!-- Centres d'intérêt -->
+    <section class="profile-section">
+
+      <div class="section-title">
+        <div class="section-icon">💡</div>
+        <div>
+          <h3>Mes centres d'intérêt</h3>
+          <p>Sélectionnez les domaines qui vous intéressent.</p>
+        </div>
+      </div>
+
+      <div class="interests-grid">
+
+        <label
+          class="interest-item"
+          *ngFor="let category of categories"
+          [class.selected]="selectedCategoryIds.includes(category.id)"
+        >
+
+          <input
+            type="checkbox"
+            [checked]="selectedCategoryIds.includes(category.id)"
+            (change)="toggleInterest(category.id)"
+          >
+
+          <span>{{ category.name }}</span>
+
+        </label>
+
+      </div>
+
+      <div class="section-footer">
+        <button
+          type="button"
+          class="save-button"
+          (click)="enregistrerInterets()"
+          [disabled]="isLoading"
+        >
+          {{ isLoading ? 'Enregistrement...' : 'Enregistrer mes centres d’intérêt' }}
+        </button>
+      </div>
+
+    </section>
+
+  </main>
+
+</div>

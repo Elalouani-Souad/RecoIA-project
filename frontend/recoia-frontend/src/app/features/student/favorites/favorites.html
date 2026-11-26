@@ -1,0 +1,134 @@
+<div class="dashboard-container">
+
+  <!-- Barre latérale -->
+  <app-sidebar></app-sidebar>
+
+  <main class="main-content">
+
+    <!-- En-tête -->
+    <header class="page-header">
+      <div>
+        <h1>Mes favoris ♡</h1>
+        <p>Retrouvez toutes les formations que vous avez enregistrées.</p>
+      </div>
+    </header>
+
+    <!-- Liste des favoris -->
+    <section class="favorites-section">
+
+      <div class="section-header">
+        <div>
+          <h2>Vos formations favorites</h2>
+          <p>Les formations que vous souhaitez retrouver facilement.</p>
+        </div>
+
+        <span class="favorites-count">
+          {{ formationsFavorites.length }} formations
+        </span>
+      </div>
+
+      <!-- S'il existe des favoris -->
+      <div class="formations-grid" *ngIf="formationsFavorites.length > 0; else aucunFavori">
+
+        <div class="formation-card" *ngFor="let formation of formationsFavorites">
+
+          <button type="button" class="remove-favorite-button"
+            (click)="ouvrirConfirmation(formation)"
+            title="Retirer des favoris">
+            ♥
+          </button>
+
+          <!-- Image -->
+          <div class="formation-image">
+            <img
+              *ngIf="formation.imageUrl; else defaultImage"
+              [src]="'http://localhost:8080' + formation.imageUrl"
+              [alt]="formation.title"
+            >
+
+            <ng-template #defaultImage>
+              <div class="image-placeholder">📚</div>
+            </ng-template>
+          </div>
+
+          <!-- Informations -->
+          <div class="formation-info">
+
+            <span class="formation-category">
+              {{ formation.categoryName }}
+            </span>
+
+            <h3>{{ formation.title }}</h3>
+
+            <p class="formation-description">
+              {{ formation.description }}
+            </p>
+
+            <div class="formation-details">
+              <span>📊 {{ formation.level }}</span>
+              <span>◷ {{ formation.durationHours }} heures</span>
+            </div>
+            <button type="button"  class="consult-button"
+              (click)="consulterFormation(formation)">
+              Consulter la formation
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Aucun favori -->
+      <ng-template #aucunFavori>
+        <div class="empty-favorites">
+          <div class="empty-icon">♡</div>
+          <h3>Aucun favori pour le moment</h3>
+          <p>Explorez les formations et ajoutez celles qui vous intéressent à vos favoris.</p>
+        </div>
+      </ng-template>
+
+    </section>
+
+  </main>
+
+</div>
+
+<!-- Fenêtre de confirmation -->
+<div class="modal-overlay" *ngIf="afficherConfirmation">
+
+  <div class="confirmation-modal">
+
+    <div class="modal-icon">
+      ♥
+    </div>
+
+    <h2>Retirer des favoris ?</h2>
+
+    <p>
+      Voulez-vous vraiment retirer la formation
+      <strong>{{ formationASupprimer?.title }}</strong>
+      de votre liste de favoris ?
+    </p>
+
+    <div class="modal-actions">
+
+      <button
+        type="button"
+        class="cancel-button"
+        (click)="fermerConfirmation()">
+        Annuler
+      </button>
+
+      <button
+        type="button"
+        class="confirm-button"
+        (click)="confirmerSuppression()">
+        Retirer des favoris
+      </button>
+
+    </div>
+
+  </div>
+
+</div>

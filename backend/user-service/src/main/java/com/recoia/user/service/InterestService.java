@@ -35,6 +35,9 @@ public class InterestService {
         // Supprimer les anciens intérêts pour les remplacer par les nouveaux
         interestRepository.deleteByStudentId(userId);
 
+        // Exécuter immédiatement la suppression dans la base de données
+        interestRepository.flush();
+
         // Créer les nouveaux intérêts à partir des identifiants des catégories
         List<StudentInterest> interests = request.getCategoryIds()
                 .stream()

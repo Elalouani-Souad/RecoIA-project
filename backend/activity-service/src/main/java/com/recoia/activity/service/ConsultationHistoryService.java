@@ -18,7 +18,7 @@ public class ConsultationHistoryService {
 
     // Récupérer l'historique d'un étudiant
     public List<ConsultationHistory> getHistory(Long userId) {
-        return historyRepository.findByUserId(userId);
+        return historyRepository.findByUserIdOrderByConsultedAtDesc(userId);
     }
 
     // Enregistrer une consultation
@@ -37,5 +37,10 @@ public class ConsultationHistoryService {
 
         return historyRepository.findByUserIdAndFormationId(
                 userId, formationId);
+    }
+
+    // Compter le nombre de formations différentes consultées
+    public long countDistinctFormations(Long userId) {
+        return historyRepository.countDistinctFormationsByUserId(userId);
     }
 }

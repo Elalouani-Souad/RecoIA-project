@@ -1,4 +1,3 @@
-
 package com.recoia.activity.controller;
 
 import com.recoia.activity.client.UserClient;

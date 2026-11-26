@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
+import org.springframework.http.HttpMethod;
 
 import reactor.core.publisher.Mono;
 
@@ -28,9 +29,16 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
 
         String path = exchange.getRequest().getURI().getPath();
 
+        // Autoriser les requêtes OPTIONS (Preflight CORS)
+        if (exchange.getRequest().getMethod() == HttpMethod.OPTIONS) {
+            return chain.filter(exchange);
+        }
+
         // Autoriser les endpoints publics
         if (path.equals("/api/users/auth/register")
-                || path.equals("/api/users/auth/login")) {
+                || path.equals("/api/users/auth/login")
+                || (path.startsWith("/uploads/")
+                        && exchange.getRequest().getMethod() == HttpMethod.GET)) {
             return chain.filter(exchange);
         }
 

@@ -76,6 +76,17 @@ public class ConsultationHistoryController {
 
         return historyService.getFormationHistory(userId, formationId);
     }
+
+    // Compter le nombre de formations différentes consultées
+    @GetMapping("/{userId}/count")
+    public long countDistinctFormations(
+            @PathVariable Long userId,
+            @RequestHeader(HttpHeaders.AUTHORIZATION) String token) {
+
+        verifyOwnership(userId, token);
+
+        return historyService.countDistinctFormations(userId);
+    }
 }
 
 // remarque : chaque appel POST crée une nouvelle ligne dans consultation_history, même si l'étudiant a déjà consulté cette formation.

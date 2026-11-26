@@ -1,0 +1,158 @@
+<div class="register-page">
+
+  <div class="register-card">
+
+    <!-- Logo et nom de l'application -->
+    <div class="brand">
+      <div class="brand-logo">R</div>
+      <h1>RecoIA</h1>
+    </div>
+
+    <!-- Titre -->
+    <div class="register-header">
+      <h2>Créer un compte</h2>
+      <p>Rejoignez RecoIA et découvrez votre parcours de formation.</p>
+    </div>
+
+    <!-- Formulaire -->
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+
+      <!-- Message d'erreur -->
+      @if (errorMessage) {
+        <div class="alert error-alert">
+          {{ errorMessage }}
+        </div>
+      }
+
+      <!-- Message de succès -->
+      @if (successMessage) {
+        <div class="alert success-alert">
+          {{ successMessage }}
+        </div>
+      }
+
+      <!-- Nom d'utilisateur -->
+      <div class="form-group">
+        <label for="username">Nom d'utilisateur</label>
+
+        <input
+          type="text"
+          id="username"
+          formControlName="username"
+          placeholder="Votre nom d'utilisateur"
+        />
+
+        @if (registerForm.get('username')?.touched &&
+             registerForm.get('username')?.hasError('required')) {
+          <small class="error-message">
+            Le nom d'utilisateur est obligatoire.
+          </small>
+        }
+
+        @if (registerForm.get('username')?.touched &&
+             registerForm.get('username')?.hasError('minlength')) {
+          <small class="error-message">
+            Le nom d'utilisateur doit contenir au moins 3 caractères.
+          </small>
+        }
+      </div>
+
+      <!-- Adresse e-mail -->
+      <div class="form-group">
+        <label for="email">Adresse e-mail</label>
+
+        <input
+          type="email"
+          id="email"
+          formControlName="email"
+          placeholder="exemple@email.com"
+        />
+
+        @if (registerForm.get('email')?.touched &&
+             registerForm.get('email')?.hasError('required')) {
+          <small class="error-message">
+            L'adresse e-mail est obligatoire.
+          </small>
+        }
+
+        @if (registerForm.get('email')?.touched &&
+             registerForm.get('email')?.hasError('email')) {
+          <small class="error-message">
+            Veuillez saisir une adresse e-mail valide.
+          </small>
+        }
+      </div>
+
+      <!-- Mot de passe -->
+      <div class="form-group">
+        <label for="password">Mot de passe</label>
+
+        <input
+          type="password"
+          id="password"
+          formControlName="password"
+          placeholder="Choisissez un mot de passe"
+        />
+
+        @if (registerForm.get('password')?.touched &&
+             registerForm.get('password')?.hasError('required')) {
+          <small class="error-message">
+            Le mot de passe est obligatoire.
+          </small>
+        }
+
+        @if (registerForm.get('password')?.touched &&
+             registerForm.get('password')?.hasError('minlength')) {
+          <small class="error-message">
+            Le mot de passe doit contenir au moins 6 caractères.
+          </small>
+        }
+      </div>
+
+      <!-- Confirmation du mot de passe -->
+      <div class="form-group">
+        <label for="confirmPassword">Confirmer le mot de passe</label>
+
+        <input
+          type="password"
+          id="confirmPassword"
+          formControlName="confirmPassword"
+          placeholder="Confirmez votre mot de passe"
+        />
+
+        @if (registerForm.get('confirmPassword')?.touched &&
+             registerForm.get('confirmPassword')?.hasError('required')) {
+          <small class="error-message">
+            Veuillez confirmer votre mot de passe.
+          </small>
+        }
+
+        @if (registerForm.get('confirmPassword')?.touched &&
+             registerForm.hasError('passwordMismatch') &&
+             !registerForm.get('confirmPassword')?.hasError('required')) {
+          <small class="error-message">
+            Les deux mots de passe ne correspondent pas.
+          </small>
+        }
+      </div>
+
+      <!-- Bouton d'inscription -->
+      <button
+        type="submit"
+        class="register-button">
+        Créer mon compte
+      </button>
+
+    </form>
+
+    <!-- Lien vers connexion -->
+    <div class="login-link">
+      <p>
+        Vous avez déjà un compte ?
+        <a routerLink="/login">Se connecter</a>
+      </p>
+    </div>
+
+  </div>
+
+</div>

@@ -5,6 +5,8 @@ import com.recoia.activity.entity.RecommendationFeedback.FeedbackStatus;
 import com.recoia.activity.repository.RecommendationFeedbackRepository;
 
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -23,11 +25,20 @@ public class RecommendationFeedbackService {
     }
 
     // Enregistrer une réaction à une recommandation
+    // Enregistrer ou mettre à jour la réaction d'un étudiant
     public RecommendationFeedback addFeedback(
             Long userId, Long formationId, FeedbackStatus status) {
 
-        RecommendationFeedback feedback =
-                new RecommendationFeedback(userId, formationId, status);
+        // Rechercher une réaction existante
+        RecommendationFeedback feedback = feedbackRepository
+                .findByUserIdAndFormationId(userId, formationId)
+                .orElse(new RecommendationFeedback(userId, formationId, status));
+
+        // Mettre à jour le statut
+        feedback.setStatus(status);
+
+        // Mettre à jour la date de la dernière réaction
+        feedback.setCreatedAt(LocalDateTime.now());
 
         return feedbackRepository.save(feedback);
     }

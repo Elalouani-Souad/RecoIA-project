@@ -122,25 +122,46 @@ public class RecommendationService {
         prompt.append("""
                 Analyse toutes ces informations et recommande au maximum 5 formations.
 
-                Privilégie les formations correspondant au domaine et aux catégories
-                préférées de l'étudiant, tout en tenant compte de son niveau d'études,
-                de ses favoris, de son historique et de ses feedbacks.
+                Règles importantes pour personnaliser les recommandations :
+
+                1. FAVORIS :
+                Privilégie les formations ajoutées aux favoris par l'étudiant
+                pour identifier ses centres d'intérêt.
+
+                2. HISTORIQUE DE CONSULTATION :
+                Utilise les formations consultées pour mieux comprendre
+                les sujets qui intéressent l'étudiant.
+
+                3. FEEDBACKS :
+                - ACCEPTED : l'étudiant a accepté cette recommandation.
+                Privilégie les formations similaires dans les prochaines recommandations.
+                - REJECTED : l'étudiant a rejeté cette recommandation.
+                Évite de recommander à nouveau cette formation.
+
+                4. PROFIL ET INTÉRÊTS :
+                Privilégie les formations correspondant au domaine,
+                au niveau d'études et aux catégories préférées de l'étudiant.
+
+                5. ÉQUILIBRE :
+                Combine toutes les informations disponibles.
+                Ne te base pas uniquement sur un seul critère.
 
                 Retourne uniquement un tableau JSON valide, sans Markdown,
                 avec cette structure :
 
                 [
-                  {
-                    "formationId": 1,
-                    "score": 0.95,
-                    "explanation": "Explication de la recommandation"
-                  }
+                {
+                "formationId": 1,
+                "score": 0.95,
+                "explanation": "Explication de la recommandation"
+                }
                 ]
 
                 Le score doit être compris entre 0 et 1.
                 Utilise uniquement les identifiants des formations disponibles.
                 Ne recommande pas une formation inexistante.
                 """);
+
 
         return prompt.toString();
     }
@@ -194,7 +215,8 @@ public class RecommendationService {
         return saveRecommendations(
                 userId,
                 groqRecommendations,  
-                formations
+                        formations,
+                        feedbacks
         );
     }
 
@@ -213,10 +235,24 @@ public class RecommendationService {
     public List<RecommendationResponse> saveRecommendations(
             Long userId,
             List<GroqRecommendation> groqRecommendations,
-            FormationListResponse formations) {
+                    FormationListResponse formations,
+                    List<Map<String, Object>> feedbacks) {
 
         // Associer chaque identifiant à sa formation
         Map<Long, FormationMessage> formationMap = new HashMap<>();
+
+        // Récupérer les identifiants des formations rejetées par l'étudiant
+        Set<Long> rejectedFormationIds = new HashSet<>();
+
+        for (Map<String, Object> feedback : feedbacks) {
+                String status = String.valueOf(feedback.get("status"));
+
+                if ("REJECTED".equalsIgnoreCase(status)) {
+                        Long formationId = Long.valueOf(
+                                        String.valueOf(feedback.get("formationId")));
+                        rejectedFormationIds.add(formationId);
+                }
+        }
 
         // Créer une nouvelle génération de recommandations
         RecommendationBatch batch = RecommendationBatch.builder()
@@ -240,7 +276,8 @@ public class RecommendationService {
 
             // Vérifier que la formation existe et éviter les doublons
             if (formationMap.containsKey(formationId)
-                    && processedFormationIds.add(formationId)) {
+                            && !rejectedFormationIds.contains(formationId)
+                            && processedFormationIds.add(formationId)) {
 
                 Recommendation recommendation = Recommendation.builder()
                         .userId(userId)

@@ -1,0 +1,73 @@
+
+<aside class="sidebar">
+
+  <div class="logo">
+    <div class="logo-brand">
+      <div class="logo-icon">R</div>
+      <span class="logo-name">RecoIA</span>
+    </div>
+
+    <span class="logo-subtitle">Learning Platform</span>
+  </div>
+
+  <nav class="sidebar-menu">
+
+    <a
+      routerLink="/student/dashboard"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      class="menu-item"
+    >
+      <span class="menu-icon icon-home">⌂</span>
+      <span class="menu-label">Accueil</span>
+    </a>
+
+    <a
+      routerLink="/student/formations"
+      routerLinkActive="active"
+      class="menu-item"
+    >
+      <span class="menu-icon icon-formations">▤</span>
+      <span class="menu-label">Formations</span>
+    </a>
+
+    <a
+      routerLink="/student/favorites"
+      routerLinkActive="active"
+      class="menu-item"
+    >
+      <span class="menu-icon icon-favorites">♡</span>
+      <span class="menu-label">Mes favoris</span>
+    </a>
+
+    <a
+      routerLink="/student/recommendations"
+      routerLinkActive="active"
+      class="menu-item"
+    >
+      <span class="menu-icon icon-recommendations">✨</span>
+      <span class="menu-label">Mes recommandations</span>
+    </a>
+
+    <a 
+      routerLink="/student/profile"
+      routerLinkActive="active"
+      class="menu-item">
+      <span class="menu-icon icon-profile">♙</span>
+      <span class="menu-label">Mon profil</span>
+    </a>
+
+  </nav>
+
+  <div class="sidebar-bottom">
+    <button
+      type="button"
+      class="menu-item logout"
+      (click)="logout()"
+    >
+      <span class="menu-icon icon-logout">↪</span>
+      <span class="menu-label">Déconnexion</span>
+    </button>
+  </div>
+
+</aside>

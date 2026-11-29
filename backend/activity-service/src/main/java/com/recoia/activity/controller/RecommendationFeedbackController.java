@@ -86,4 +86,16 @@ public class RecommendationFeedbackController {
 
         return feedbackService.countRejected(userId);
     }
+
+    // Statistiques administrateur : total des recommandations acceptées
+    @GetMapping("/admin/accepted/count")
+    public long countAllAccepted() {
+        return feedbackService.countAllAccepted();
+    }
+
+    // Statistiques administrateur : total des recommandations refusées
+    @GetMapping("/admin/rejected/count")
+    public long countAllRejected() {
+        return feedbackService.countAllRejected();
+    }
 }

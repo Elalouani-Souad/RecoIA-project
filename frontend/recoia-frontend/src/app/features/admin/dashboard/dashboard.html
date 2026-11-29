@@ -1,1 +1,220 @@
-<p>dashboard works!</p>
+<div class="dashboard-container">
+  <app-admin-navbar></app-admin-navbar>
+
+  <!-- En-tête -->
+  <div class="dashboard-header">
+    <div>
+      <h1>Tableau de bord</h1>
+      <p>Suivez l'activité et les performances de la plateforme RecoIA.</p>
+    </div>
+
+    <button class="refresh-btn" (click)="loadDashboardStatistics()" [disabled]="isLoading">
+      <i class="fas fa-sync-alt"></i>
+      Actualiser
+    </button>
+  </div>
+
+  <!-- Chargement -->
+  @if (isLoading) {
+  <div class="loading-message">
+    Chargement des statistiques...
+  </div>
+  }
+
+  <!-- Erreur -->
+  @if (errorMessage) {
+  <div class="error-message">
+    {{ errorMessage }}
+  </div>
+  }
+
+
+  <!-- Statistiques -->
+  @if (!isLoading && !errorMessage) {
+
+  <div class="stats-grid">
+
+    <!-- Utilisateurs -->
+    <div class="stat-card">
+      <div class="stat-top">
+        <div class="stat-icon users-icon">
+          <i class="fas fa-users"></i>
+        </div>
+        <span class="stat-label">UTILISATEURS</span>
+      </div>
+
+      <div class="stat-info">
+        <h2>{{ totalUsers }}</h2>
+        <p>Utilisateurs inscrits</p>
+      </div>
+    </div>
+
+    <!-- Consultations -->
+    <div class="stat-card">
+      <div class="stat-top">
+        <div class="stat-icon consultations-icon">
+          <i class="fas fa-eye"></i>
+        </div>
+        <span class="stat-label">ACTIVITÉ</span>
+      </div>
+
+      <div class="stat-info">
+        <h2>{{ totalConsultations }}</h2>
+        <p>Consultations totales</p>
+      </div>
+    </div>
+
+    <!-- Recommandations acceptées -->
+    <div class="stat-card">
+      <div class="stat-top">
+        <div class="stat-icon accepted-icon">
+          <i class="fas fa-check-circle"></i>
+        </div>
+        <span class="stat-label">ACCEPTATION</span>
+      </div>
+
+      <div class="stat-info">
+        <h2>{{ acceptedRecommendations }}</h2>
+        <p>Recommandations acceptées</p>
+      </div>
+    </div>
+
+    <!-- Recommandations refusées -->
+    <div class="stat-card">
+      <div class="stat-top">
+        <div class="stat-icon rejected-icon">
+          <i class="fas fa-times-circle"></i>
+        </div>
+        <span class="stat-label">REFUS</span>
+      </div>
+
+      <div class="stat-info">
+        <h2>{{ rejectedRecommendations }}</h2>
+        <p>Recommandations refusées</p>
+      </div>
+    </div>
+
+  </div>
+
+
+  <!-- Classements -->
+  <div class="rankings-grid">
+
+    <!-- Top 5 des formations les plus consultées -->
+    <div class="ranking-card">
+
+      <div class="ranking-header">
+        <div class="ranking-heading-icon consulted-heading">
+          <i class="fas fa-eye"></i>
+        </div>
+        <div>
+          <h3>Formations les plus consultées</h3>
+          <p>Top 5 selon le nombre de consultations</p>
+        </div>
+      </div>
+
+      @if (mostConsultedFormations.length === 0) {
+      <p class="empty-message">Aucune consultation enregistrée.</p>
+      } @else {
+
+      <div class="ranking-list">
+
+        @for (formation of mostConsultedFormations; track formation.formationId; let i = $index) {
+
+        <div class="ranking-item">
+
+          <div class="ranking-main">
+
+            <span class="ranking-position" [class.first]="i === 0" [class.second]="i === 1" [class.third]="i === 2">
+              {{ i + 1 }}
+            </span>
+
+            <div class="ranking-details">
+              <span class="formation-title">
+                {{ formation.formationTitle }}
+              </span>
+
+              <div class="ranking-progress">
+                <div class="progress-fill consulted-progress"
+                  [style.width.%]="(formation.totalConsultations / mostConsultedFormations[0].totalConsultations) * 100">
+                </div>
+              </div>
+            </div>
+
+            <span class="ranking-count">
+              {{ formation.totalConsultations }}
+              <small>vues</small>
+            </span>
+
+          </div>
+
+        </div>
+        }
+
+      </div>
+      }
+
+    </div>
+
+
+    <!-- Top 5 des formations les plus recommandées -->
+    <div class="ranking-card">
+
+      <div class="ranking-header">
+        <div class="ranking-heading-icon recommended-heading">
+          <i class="fas fa-star"></i>
+        </div>
+        <div>
+          <h3>Formations les plus recommandées</h3>
+          <p>Top 5 selon le nombre de recommandations</p>
+        </div>
+      </div>
+
+      @if (mostRecommendedFormations.length === 0) {
+      <p class="empty-message">Aucune recommandation enregistrée.</p>
+      } @else {
+
+      <div class="ranking-list">
+
+        @for (formation of mostRecommendedFormations; track formation.formationId; let i = $index) {
+
+        <div class="ranking-item">
+
+          <div class="ranking-main">
+
+            <span class="ranking-position" [class.first]="i === 0" [class.second]="i === 1" [class.third]="i === 2">
+              {{ i + 1 }}
+            </span>
+
+            <div class="ranking-details">
+              <span class="formation-title">
+                {{ formation.formationTitle }}
+              </span>
+
+              <div class="ranking-progress">
+                <div class="progress-fill recommended-progress"
+                  [style.width.%]="(formation.totalRecommendations / mostRecommendedFormations[0].totalRecommendations) * 100">
+                </div>
+              </div>
+            </div>
+
+            <span class="ranking-count">
+              {{ formation.totalRecommendations }}
+              <small>recommandations</small>
+            </span>
+
+          </div>
+
+        </div>
+        }
+
+      </div>
+      }
+
+    </div>
+
+  </div>
+
+  }
+
+</div>

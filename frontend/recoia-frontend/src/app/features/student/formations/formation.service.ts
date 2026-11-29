@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map  } from 'rxjs';
 
 import { Formation } from './formation.model';
 
@@ -15,6 +15,31 @@ export class FormationService {
 
   getAllFormations(): Observable<Formation[]> {
     return this.http.get<Formation[]>(this.apiUrl);
+  }
+
+  getFormationByIdGraphQL(id: number): Observable<Formation> {
+    const query = `
+      query {
+        formationById(id: ${id}) {
+          id
+          title
+          description
+          imageUrl
+          level
+          durationHours
+          categoryId
+          categoryName
+          createdAt
+        }
+      }
+    `;
+
+    return this.http.post<{ data: { formationById: Formation } }>(
+      'http://localhost:8080/graphql',
+      { query }
+    ).pipe(
+      map(response => response.data.formationById)
+    );
   }
 
   searchFormations(

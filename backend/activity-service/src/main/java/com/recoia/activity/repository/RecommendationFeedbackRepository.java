@@ -22,4 +22,7 @@ public interface RecommendationFeedbackRepository
 
     // Compter les recommandations acceptées ou refusées
     long countByUserIdAndStatus(Long userId, FeedbackStatus status);
+
+    // Compter toutes les réactions selon leur statut
+    long countByStatus(FeedbackStatus status);
 }

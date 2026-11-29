@@ -86,6 +86,9 @@
   transition: 0.3s ease;
   position: relative;
 
+  display: flex;
+    flex-direction: column;
+    height: 100%;
   &:hover {
     transform: translateY(-5px);
     box-shadow: 0 8px 25px rgba(48, 39, 68, 0.08);
@@ -143,6 +146,9 @@
 
 .formation-info {
   padding: 20px;
+  display: flex;
+    flex-direction: column;
+    flex: 1;
 
   h3 {
     color: #302744;
@@ -165,6 +171,13 @@
   font-size: 14px;
   line-height: 1.6;
   margin-bottom: 18px;
+  display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+  
+    min-height: calc(1.6em * 3);
+    max-height: calc(1.6em * 3);
 }
 
 .formation-details {
@@ -225,7 +238,7 @@
 .consult-button {
   display: block;
   width: 100%;
-  margin-top: 18px;
+  margin-top: auto;
   padding: 11px 18px;
   background: #7541de;
   color: white;

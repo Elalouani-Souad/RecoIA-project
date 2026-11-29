@@ -81,8 +81,22 @@ export class Formations implements OnInit, AfterViewInit  {
 
   // lorsqu'on clique sur le bouton en enregistre les infos de cette  formation dans notre variable.
   consulterFormation(formation: Formation): void {
+        // Récupérer les détails de la formation via GraphQL
+    this.formationService.getFormationByIdGraphQL(formation.id).subscribe({
+      next: (formationGraphQL) => {
+        this.formationSelectionnee = formationGraphQL;
+        this.cdr.detectChanges();
 
-    this.formationSelectionnee = formation;
+        console.log('Formation récupérée via GraphQL :', formationGraphQL);
+      },
+      error: (error) => {
+        console.error('Erreur GraphQL :', error);
+
+        // En cas d'erreur, conserver les données déjà récupérées via REST
+        this.formationSelectionnee = formation;
+        this.cdr.detectChanges();
+      }
+    });
 
     // Réinitialiser les notes avant de charger la nouvelle formation
     this.maNote = 0;
@@ -185,7 +199,7 @@ export class Formations implements OnInit, AfterViewInit  {
   // méthode pour savoir si le bouton doit afficher « Ajouter aux favoris » ou « Retirer des favoris ».
   estFavorite(formationId: number): boolean {
     return this.favorites.some(
-      favorite => favorite.formationId === formationId
+      favorite => Number(favorite.formationId) === Number(formationId)
     );
   }
 

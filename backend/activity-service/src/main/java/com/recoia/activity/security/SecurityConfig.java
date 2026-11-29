@@ -45,6 +45,8 @@ public class SecurityConfig {
 
             // Protéger tous les endpoints
             .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/api/activity/history/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/activity/feedback/admin/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
             )
 

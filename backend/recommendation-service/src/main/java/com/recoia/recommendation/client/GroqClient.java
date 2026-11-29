@@ -21,29 +21,70 @@ public class GroqClient {
     public String generateContent(String prompt) {
 
         Map<String, Object> request = Map.of(
-                "model", "openai/gpt-oss-20b",
-                "messages", List.of(
-                        Map.of(
-                                "role", "user",
-                                "content", prompt
-                        )
-                ),
-                "temperature", 0.3
+                        "model", "openai/gpt-oss-20b",
+                        "messages", List.of(
+                                        Map.of("role", "user", "content", prompt)),
+                        "temperature", 0.3,
+                        "max_completion_tokens", 4096,
+                        "reasoning_effort", "low",
+                        "include_reasoning", false,
+                        "response_format", Map.of("type", "json_object")
         );
 
-        Map response = restClient.post() //envoie une requête HTTP POST à Groq.
-                .body(request)
-                .retrieve()
-                .body(Map.class);
+        try {
+                Map response = restClient.post()
+                                .body(request)
+                                .retrieve()
+                                .body(Map.class);
 
-        List<Map<String, Object>> choices = // récupère les réponses proposées par l'API.
-                (List<Map<String, Object>>) response.get("choices");
+                if (response == null) {
+                        throw new IllegalStateException(
+                                        "Groq a retourné une réponse vide.");
+                }
 
-        Map<String, Object> message =
-                (Map<String, Object>) choices.get(0).get("message");
+                List<Map<String, Object>> choices = (List<Map<String, Object>>) response.get("choices");
 
-        return (String) message.get("content"); //récupère le texte généré par l'IA.
-    }
+                if (choices == null || choices.isEmpty()) {
+                        throw new IllegalStateException(
+                                        "Groq n'a retourné aucune réponse exploitable.");
+                }
+
+                Map<String, Object> choice = choices.get(0);
+
+                System.out.println("GROQ FINISH REASON = " + choice.get("finish_reason"));
+
+                Map<String, Object> message =
+                                (Map<String, Object>) choice.get("message");
+
+                if (message == null || message.get("content") == null) {
+                        throw new IllegalStateException(
+                                        "Le contenu généré par Groq est vide.");
+                }
+
+                String content = message.get("content").toString();
+
+                System.out.println("GROQ CONTENT LENGTH = " + content.length());
+
+                if (content.isBlank()) {
+                        throw new IllegalStateException(
+                                        "Groq a retourné un contenu vide.");
+                }
+
+                return content;
+
+        } catch (org.springframework.web.client.HttpClientErrorException.TooManyRequests e) {
+
+                throw new IllegalStateException(
+                                "Le service Groq est temporairement limité (erreur 429). " +
+                                                "Veuillez patienter quelques instants avant de réessayer.");
+
+        } catch (org.springframework.web.client.RestClientResponseException e) {
+
+                throw new IllegalStateException(
+                                "Erreur lors de la communication avec Groq : HTTP "
+                                                + e.getStatusCode().value());
+        }
+}
 }
 
 // GroqClient communique avec l'API externe.

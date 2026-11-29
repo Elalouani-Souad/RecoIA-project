@@ -68,4 +68,13 @@ public class UserIdentityController {
                         "message",
                         "Votre mot de passe a été modifié avec succès."));
     }
+
+    // Récupérer le nombre total d'utilisateurs (ADMIN)
+    @GetMapping("/admin/count")
+    public ResponseEntity<Long> countUsers() {
+
+            long totalUsers = userRepository.count();
+
+            return ResponseEntity.ok(totalUsers);
+    }
 }

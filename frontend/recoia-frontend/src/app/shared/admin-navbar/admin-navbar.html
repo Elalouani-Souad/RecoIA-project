@@ -1,0 +1,26 @@
+<nav class="admin-navbar">
+  <a
+    routerLink="/admin/dashboard"
+    routerLinkActive="active"
+    [routerLinkActiveOptions]="{ exact: true }"
+  >
+    <i class="fas fa-chart-line"></i>
+    <span>Dashboard</span>
+  </a>
+
+  <a
+    routerLink="/admin/catalogue"
+    routerLinkActive="active"
+  >
+    <i class="fas fa-book"></i>
+    <span>Gestion du catalogue</span>
+  </a>
+
+  <a
+    routerLink="/admin/import"
+    routerLinkActive="active"
+  >
+    <i class="fas fa-file-import"></i>
+    <span>Importation</span>
+  </a>
+</nav>

@@ -44,7 +44,14 @@ public class FormationGrpcService
                                 ? formation.getLevel() : "")
                         .setDurationHours(formation.getDurationHours() != null
                                 ? formation.getDurationHours() : 0)
-                        .setCategoryName(formation.getCategory().getName())
+                                .setCategoryName(formation.getCategory() != null
+                                                && formation.getCategory().getName() != null
+                                                                ? formation.getCategory().getName()
+                                                                : "")
+                                .setCategoryId(formation.getCategory() != null
+                                                && formation.getCategory().getId() != null
+                                                                ? formation.getCategory().getId()
+                                                                : 0L)
                         .build();
 
                 response.addFormations(message);

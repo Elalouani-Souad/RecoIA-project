@@ -3,6 +3,7 @@ package com.recoia.activity.service;
 import com.recoia.activity.entity.ConsultationHistory;
 import com.recoia.activity.repository.ConsultationHistoryRepository;
 
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import java.util.List;
 
@@ -42,5 +43,16 @@ public class ConsultationHistoryService {
     // Compter le nombre de formations différentes consultées
     public long countDistinctFormations(Long userId) {
         return historyRepository.countDistinctFormationsByUserId(userId);
+    }
+
+    // Compter le nombre total de consultations de tous les étudiants
+    public long countAllConsultations() {
+        return historyRepository.countAllConsultations();
+    }
+
+    // Récupérer les 5 formations les plus consultées
+    public List<Object[]> getMostConsultedFormations() {
+        return historyRepository.findMostConsultedFormations(
+                PageRequest.of(0, 5));
     }
 }

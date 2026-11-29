@@ -123,6 +123,7 @@
 }
 
 /* Carte */
+/* Carte */
 .formation-card {
   background: #ffffff;
   border: 1px solid #eeeaf5;
@@ -130,6 +131,9 @@
   overflow: hidden;
   transition: transform 0.25s, box-shadow 0.25s;
 
+  display: flex;
+    flex-direction: column;
+    height: 100%;
   &:hover {
     transform: translateY(-5px);
     box-shadow: 0 10px 25px rgba(48, 39, 68, 0.09);
@@ -163,6 +167,9 @@
 /* Informations */
 .formation-info {
   padding: 20px;
+  display: flex;
+    flex-direction: column;
+    flex: 1;
 }
 
 .formation-category {
@@ -186,7 +193,13 @@
   color: #92899f;
   font-size: 13px;
   line-height: 1.6;
-  min-height: 42px;
+display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+
+  min-height: calc(1.6em * 3);
+  max-height: calc(1.6em * 3);
 }
 
 .formation-details {
@@ -203,6 +216,7 @@
 .details-button {
   width: 100%;
   padding: 11px;
+  margin-top: auto;
   border: none;
   border-radius: 10px;
   background: linear-gradient(135deg, #7541de, #a77af3);

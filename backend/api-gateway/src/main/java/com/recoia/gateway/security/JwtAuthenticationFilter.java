@@ -126,6 +126,11 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
             return true;
         }
 
+        // Statistiques des utilisateurs (ADMIN uniquement)
+        if (path.equals("/api/users/me/admin/count")) {
+            return true;
+        }
+
         return false;
     }
 

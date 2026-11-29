@@ -3,10 +3,9 @@ package com.recoia.recommendation.controller;
 import com.recoia.recommendation.dto.RecommendationResponse;
 import com.recoia.recommendation.service.RecommendationService;
 import com.recoia.recommendation.dto.RecommendationBatchResponse;
-
+import com.recoia.recommendation.dto.MostRecommendedFormationResponse;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.List;
 
@@ -60,5 +59,14 @@ public class RecommendationController {
                 recommendationService.getRecommendationsByBatch(batchId, token);
 
         return ResponseEntity.ok(recommendations);
+    }
+
+    // Récupérer les 5 formations les plus recommandées (ADMIN)
+    @GetMapping("/admin/most-recommended")
+    public ResponseEntity<List<MostRecommendedFormationResponse>> getMostRecommendedFormations() {
+
+            List<MostRecommendedFormationResponse> formations = recommendationService.getMostRecommendedFormations();
+
+            return ResponseEntity.ok(formations);
     }
 }

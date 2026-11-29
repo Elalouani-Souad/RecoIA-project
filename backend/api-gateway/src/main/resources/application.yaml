@@ -41,6 +41,11 @@ spring:
               predicates:
                 - Path=/api/catalog/**
 
+            - id: catalog-graphql
+              uri: lb://catalog-service
+              predicates:
+                - Path=/graphql
+
             - id: catalog-images
               uri: lb://catalog-service
               predicates:

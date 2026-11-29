@@ -22,6 +22,10 @@ public interface FormationRepository extends JpaRepository<Formation, Long> {
             @Param("categoryId") Long categoryId,
             @Param("level") String level
     );
+
+    boolean existsByTitleIgnoreCaseAndCategoryId(
+            String title,
+            Long categoryId);
 }
 
 

@@ -68,6 +68,10 @@
   box-shadow: 0 4px 15px rgba(48, 39, 68, 0.05);
   transition: transform 0.2s, box-shadow 0.2s;
 
+  display: flex;
+    flex-direction: column;
+    height: 100%;
+    box-sizing: border-box;
   &:hover {
     transform: translateY(-4px);
     box-shadow: 0 8px 22px rgba(48, 39, 68, 0.09);
@@ -86,6 +90,9 @@
 }
 
 .recommendation-info {
+  display: flex;
+    flex-direction: column;
+    flex: 1;
   h3 {
     color: #302744;
     font-size: 19px;
@@ -98,6 +105,13 @@
   font-size: 14px;
   line-height: 1.6;
   margin-bottom: 18px;
+display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+
+  min-height: calc(1.6em * 3);
+  max-height: calc(1.6em * 3);
 }
 
 .formation-details {
@@ -143,6 +157,8 @@
 .details-button {
   width: 100%;
   padding: 12px;
+  margin-top: 16px;
+    flex-shrink: 0;
   background: white;
   color: #7541de;
   border: 1px solid #7541de;
@@ -225,10 +241,13 @@
 
 
 /* Feedback sur les recommandations */
+/* Feedback sur les recommandations */
 .recommendation-feedback {
-  margin-top: 22px;
+  margin-top: auto;
   padding-top: 18px;
   border-top: 1px solid #eee8f5;
+display: flex;
+  flex-direction: column;
 }
 
 .recommendation-feedback h4 {

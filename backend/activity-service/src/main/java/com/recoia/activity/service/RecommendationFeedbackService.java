@@ -54,4 +54,14 @@ public class RecommendationFeedbackService {
         return feedbackRepository.countByUserIdAndStatus(
                 userId, FeedbackStatus.REJECTED);
     }
+
+    // Compter toutes les recommandations acceptées
+    public long countAllAccepted() {
+        return feedbackRepository.countByStatus(FeedbackStatus.ACCEPTED);
+    }
+
+    // Compter toutes les recommandations refusées
+    public long countAllRejected() {
+        return feedbackRepository.countByStatus(FeedbackStatus.REJECTED);
+    }
 }

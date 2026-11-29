@@ -1,0 +1,256 @@
+
+<div class="import-container">
+
+  <!-- Barre de navigation administrateur -->
+  <app-admin-navbar></app-admin-navbar>
+
+  <!-- En-tête -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-icon">
+        <i class="fas fa-file-import"></i>
+      </div>
+
+      <div>
+        <h1>Importation du catalogue</h1>
+        <p>
+          Importez plusieurs formations simultanément à partir d'un fichier CSV.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenu principal -->
+  <div class="import-content">
+
+    <!-- Zone d'importation -->
+    <section class="import-card">
+
+      <div class="section-heading">
+        <div>
+          <h2>Importer des formations</h2>
+          <p>
+            Sélectionnez un fichier CSV contenant les formations à ajouter.
+          </p>
+        </div>
+
+        <span class="csv-badge">
+          <i class="fas fa-file-csv"></i>
+          Format CSV
+        </span>
+      </div>
+
+      <!-- Zone de sélection -->
+      <div class="upload-area">
+
+        <div class="upload-icon">
+          <i class="fas fa-cloud-upload-alt"></i>
+        </div>
+
+        <h3>Choisissez votre fichier CSV</h3>
+
+        <p>
+          Sélectionnez un fichier depuis votre ordinateur.
+        </p>
+
+        <label for="csvFile" class="select-file-button">
+          <i class="fas fa-folder-open"></i>
+          Parcourir les fichiers
+        </label>
+
+        <input
+          id="csvFile"
+          type="file"
+          accept=".csv,text/csv"
+          (change)="onFileSelected($event)"
+          hidden
+        />
+
+        <span class="upload-hint">
+          Fichier CSV uniquement
+        </span>
+
+      </div>
+
+      <!-- Fichier sélectionné -->
+      @if (selectedFile) {
+        <div class="selected-file">
+
+          <div class="file-icon">
+            <i class="fas fa-file-csv"></i>
+          </div>
+
+          <div class="file-info">
+            <strong>{{ selectedFile.name }}</strong>
+            <span>{{ formatFileSize(selectedFile.size) }}</span>
+          </div>
+
+          <i class="fas fa-check-circle file-check"></i>
+
+        </div>
+      }
+
+      <!-- Message d'erreur -->
+      @if (errorMessage) {
+        <div class="alert alert-error">
+          <i class="fas fa-exclamation-circle"></i>
+          {{ errorMessage }}
+        </div>
+      }
+
+      <!-- Message de succès -->
+      @if (successMessage) {
+        <div class="alert alert-success">
+          <i class="fas fa-check-circle"></i>
+          {{ successMessage }}
+        </div>
+      }
+
+      <!-- Bouton d'importation -->
+      <div class="import-actions">
+
+        <button
+          type="button"
+          class="import-button"
+          [disabled]="!selectedFile || isImporting"
+          (click)="importFile()"
+        >
+
+          @if (isImporting) {
+            <i class="fas fa-spinner fa-spin"></i>
+            Importation en cours...
+          } @else {
+            <i class="fas fa-file-import"></i>
+            Lancer l'importation
+          }
+
+        </button>
+
+      </div>
+
+    </section>
+
+    <!-- Résultat de l'importation -->
+    @if (importResult) {
+
+      <section class="result-card">
+
+        <div class="result-heading">
+          <div class="result-icon">
+            <i class="fas fa-chart-pie"></i>
+          </div>
+
+          <div>
+            <h2>Résultat de l'importation</h2>
+            <p>{{ importResult.fileName }}</p>
+          </div>
+        </div>
+
+        <div class="result-stats">
+
+          <div class="result-stat imported">
+            <i class="fas fa-check-circle"></i>
+            <strong>{{ importResult.importedCount }}</strong>
+            <span>Formations importées</span>
+          </div>
+
+          <div class="result-stat rejected">
+            <i class="fas fa-times-circle"></i>
+            <strong>{{ importResult.rejectedCount }}</strong>
+            <span>Formations rejetées</span>
+          </div>
+
+        </div>
+
+      </section>
+
+    }
+
+    <!-- Historique -->
+    <section class="history-card">
+
+      <div class="section-heading">
+        <div>
+          <h2>Historique des importations</h2>
+          <p>Consultez les opérations d'importation précédentes.</p>
+        </div>
+
+        <span class="history-count">
+          {{ importHistory.length }} importations
+        </span>
+      </div>
+
+      @if (isLoadingHistory) {
+
+        <div class="loading-state">
+          <i class="fas fa-spinner fa-spin"></i>
+          <span>Chargement de l'historique...</span>
+        </div>
+
+      } @else if (importHistory.length === 0) {
+
+        <div class="empty-state">
+          <i class="fas fa-history"></i>
+          <h3>Aucune importation pour le moment</h3>
+          <p>Vos anciennes importations apparaîtront ici.</p>
+        </div>
+
+      } @else {
+
+        <div class="history-table-wrapper">
+
+          <table class="history-table">
+
+            <thead>
+              <tr>
+                <th>Fichier</th>
+                <th>Date d'importation</th>
+                <th>Formations Importées</th>
+                <th>Formations Rejetées</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              @for (item of importHistory; track item.id) {
+
+                <tr>
+                  <td>
+                    <div class="history-file">
+                      <i class="fas fa-file-csv"></i>
+                      <span>{{ item.fileName }}</span>
+                    </div>
+                  </td>
+
+                  <td>
+                    {{ item.importedAt | date:'dd/MM/yyyy à HH:mm' }}
+                  </td>
+
+                  <td>
+                    <span class="count-badge imported-count">
+                      {{ item.importedCount }}
+                    </span>
+                  </td>
+
+                  <td>
+                    <span class="count-badge rejected-count">
+                      {{ item.rejectedCount }}
+                    </span>
+                  </td>
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      }
+
+    </section>
+
+  </div>
+
+</div>

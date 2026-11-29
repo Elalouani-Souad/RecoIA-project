@@ -87,6 +87,18 @@ public class ConsultationHistoryController {
 
         return historyService.countDistinctFormations(userId);
     }
+
+    // Statistiques administrateur : nombre total de consultations
+    @GetMapping("/admin/consultations/count")
+    public long countAllConsultations() {
+        return historyService.countAllConsultations();
+    }
+
+    // Statistiques administrateur : Top 5 des formations les plus consultées
+    @GetMapping("/admin/most-consulted")
+    public List<Object[]> getMostConsultedFormations() {
+        return historyService.getMostConsultedFormations();
+    }
 }
 
 // remarque : chaque appel POST crée une nouvelle ligne dans consultation_history, même si l'étudiant a déjà consulté cette formation.

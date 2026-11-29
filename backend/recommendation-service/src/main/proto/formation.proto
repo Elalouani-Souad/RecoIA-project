@@ -20,6 +20,7 @@ message FormationMessage {
     string level = 4;
     int32 durationHours = 5;
     string categoryName = 6;
+    int64 categoryId = 7;
 }
 
 message FormationListResponse {

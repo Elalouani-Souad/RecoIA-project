@@ -10,6 +10,8 @@ import { authGuard } from './core/guards/auth-guard';
 import { Favorites } from './features/student/favorites/favorites';
 import { Recommendations } from './features/student/recommendations/recommendations';
 import { Profile } from './features/student/profile/profile';
+import { Catalog } from './features/admin/catalog/catalog';
+import { Import } from './features/admin/import/import';
 
 export const routes: Routes = [
   {
@@ -28,6 +30,16 @@ export const routes: Routes = [
   {
     path: 'admin/dashboard',
     component: AdminDashboard,
+    canActivate: [authGuard]
+  },
+  {
+    path: 'admin/catalogue',
+    component: Catalog,
+    canActivate: [authGuard]
+  },
+  {
+    path: 'admin/import',
+    component: Import,
     canActivate: [authGuard]
   },
   {

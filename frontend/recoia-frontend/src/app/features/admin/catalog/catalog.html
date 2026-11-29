@@ -1,0 +1,537 @@
+<div class="catalog-container">
+
+  <!-- Navigation administrateur -->
+  <app-admin-navbar></app-admin-navbar>
+
+  
+  <!-- En-tête -->
+  <div class="catalog-header">
+    <div>
+      <h1>Gestion du catalogue</h1>
+      <p>Consultez et gérez les formations disponibles sur RecoIA.</p>
+    </div>
+
+    <div class="catalog-actions">
+      <button class="category-button" (click)="openAddCategoryForm()">
+        <i class="fas fa-folder-plus"></i>
+        Ajouter une catégorie
+      </button>
+
+      <button class="add-button" (click)="openAddForm()">
+        <i class="fas fa-plus"></i>
+        Ajouter une formation
+      </button>
+    </div>
+  </div>
+
+
+  <!-- Informations et recherche -->
+  <div class="catalog-toolbar">
+
+    <div class="catalog-count">
+      <i class="fas fa-book-open"></i>
+      <span>{{ filteredFormations.length }} formations</span>
+    </div>
+
+    <div class="search-box">
+      <i class="fas fa-search"></i>
+      <input
+        type="text"
+        placeholder="Rechercher une formation..."
+        [(ngModel)]="searchTerm"
+      >
+    </div>
+
+  </div>
+
+  <!-- Chargement -->
+  @if (isLoading) {
+    <div class="loading-message">
+      <i class="fas fa-spinner fa-spin"></i>
+      Chargement des formations...
+    </div>
+  }
+
+  <!-- Erreur -->
+  @if (!isLoading && errorMessage) {
+    <div class="error-message">
+      {{ errorMessage }}
+    </div>
+  }
+
+  <!-- Tableau des formations -->
+  @if (!isLoading && !errorMessage) {
+
+    @if (formations.length === 0) {
+
+      <div class="empty-message">
+        <i class="fas fa-folder-open"></i>
+        <h3>Aucune formation disponible</h3>
+        <p>Commencez par ajouter une formation au catalogue.</p>
+      </div>
+
+    } @else {
+      <div class="table-container">
+
+        <table>
+          <thead>
+            <tr>
+              <th>Formation</th>
+              <th>Catégorie</th>
+              <th>Niveau</th>
+              <th>Durée</th>
+              <th class="actions-heading">Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (formation of filteredFormations; track formation.id) {
+              <tr>
+
+                <!-- Formation -->
+                <td>
+                  <div class="formation-cell">
+
+                    @if (formation.imageUrl) {
+                      <img
+                        class="formation-image"
+                        [src]="'http://localhost:8080' + formation.imageUrl"
+                        [alt]="formation.title"
+                      >
+                    } @else {
+                      <div class="formation-placeholder">
+                        <i class="fas fa-book-open"></i>
+                      </div>
+                    }
+
+                    <div class="formation-info">
+                      <span class="formation-title">
+                        {{ formation.title }}
+                      </span>
+
+                      <span class="formation-description">
+                        {{ formation.description || 'Aucune description disponible' }}
+                      </span>
+                    </div>
+
+                  </div>
+                </td>
+
+                <!-- Catégorie -->
+                <td>
+                  <span class="category-badge">
+                    <i class="fas fa-layer-group"></i>
+                    {{ formation.categoryName }}
+                  </span>
+                </td>
+
+                <!-- Niveau -->
+                <td>
+                  <span
+                    class="level-badge"
+                    [class.beginner]="formation.level === 'Débutant'"
+                    [class.intermediate]="formation.level === 'Intermédiaire'"
+                    [class.advanced]="formation.level === 'Avancé'"
+                  >
+                    {{ formation.level }}
+                  </span>
+                </td>
+
+                <!-- Durée -->
+                <td>
+                  <div class="duration-info">
+                    <i class="far fa-clock"></i>
+                    <span>{{ formation.durationHours }} heures</span>
+                  </div>
+                </td>
+
+                <!-- Actions -->
+                <td>
+                  <div class="action-buttons">
+                    <button
+                      class="edit-button"
+                      title="Modifier"
+                      (click)="openEditForm(formation)"
+                    >
+                      <i class="fas fa-pen"></i>
+                    </button>
+
+                    <button
+                      class="delete-button"
+                      title="Supprimer"
+                      (click)="openDeleteModal(formation)"
+                    >
+                      <i class="fas fa-trash-alt"></i>
+                    </button>
+                  </div>
+                </td>
+
+              </tr>
+            }
+            @empty {
+              <tr>
+                <td colspan="5">
+                  <div class="empty-state">
+                    <i class="fas fa-search"></i>
+
+                    @if (searchTerm.trim()) {
+                      <h3>Aucune formation trouvée</h3>
+                      <p>
+                        Aucune formation ne correspond à
+                        « {{ searchTerm }} ».
+                      </p>
+                    } @else {
+                      <h3>Aucune formation disponible</h3>
+                      <p>Commencez par ajouter une nouvelle formation.</p>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+      </div>
+
+    }
+
+  }
+
+  <!-- Fenêtre modale d'ajout -->
+  @if (showFormModal) {
+    <div class="modal-overlay">
+
+      <div class="formation-modal">
+
+        <!-- En-tête -->
+        <div class="modal-header">
+          <div>
+            <h2>
+              {{ editingFormationId ? 'Modifier la formation' : 'Ajouter une formation' }}
+            </h2>
+            <p>Remplissez les informations de la nouvelle formation.</p>
+          </div>
+
+          <button
+            type="button"
+            class="close-modal"
+            (click)="showFormModal = false"
+            aria-label="Fermer"
+          >
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <!-- Formulaire -->
+        <form [formGroup]="formationForm" (ngSubmit)="createFormation()">
+
+          <!-- Titre -->
+          <div class="form-group">
+            <label for="title">Titre de la formation <span>*</span></label>
+
+            <input
+              id="title"
+              type="text"
+              formControlName="title"
+              placeholder="Ex : Développement Web avec Angular"
+            >
+
+            @if (formationForm.get('title')?.touched && formationForm.get('title')?.invalid) {
+              <small class="field-error">
+                Le titre est obligatoire (150 caractères maximum).
+              </small>
+            }
+          </div>
+
+          <!-- Description -->
+          <div class="form-group">
+            <label for="description">Description</label>
+
+            <textarea
+              id="description"
+              rows="4"
+              formControlName="description"
+              placeholder="Décrivez le contenu de cette formation..."
+            ></textarea>
+
+            @if (formationForm.get('description')?.touched && formationForm.get('description')?.hasError('maxlength')) {
+              <small class="field-error">
+                La description ne doit pas dépasser 5000 caractères.
+              </small>
+            }
+          </div>
+
+          <!-- URL de l'image -->
+          <div class="form-group">
+
+            <div class="form-group">
+              <label>Image de la formation</label>
+
+              <div class="image-upload-area">
+                @if (imagePreview) {
+                  <img
+                    [src]="imagePreview"
+                    alt="Aperçu de l'image"
+                    class="image-preview"
+                  >
+                } @else {
+                  <div class="image-placeholder">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <span>Aucune image sélectionnée</span>
+                  </div>
+                }
+
+                <label for="formationImage" class="image-upload-button">
+                  <i class="fas fa-image"></i>
+                  Choisir une image
+                </label>
+
+                <input
+                  id="formationImage"
+                  type="file"
+                  accept="image/*"
+                  (change)="onImageSelected($event)"
+                  hidden
+                >
+
+                <small>Formats acceptés : JPG, PNG, WEBP — 5 Mo maximum</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- Niveau et durée -->
+          <div class="form-row">
+
+            <div class="form-group">
+              <label for="level">Niveau <span>*</span></label>
+
+              <select id="level" formControlName="level">
+                <option value="Débutant">Débutant</option>
+                <option value="Intermédiaire">Intermédiaire</option>
+                <option value="Avancé">Avancé</option>
+              </select>
+
+              @if (formationForm.get('level')?.touched && formationForm.get('level')?.invalid) {
+                <small class="field-error">
+                  Veuillez sélectionner un niveau.
+                </small>
+              }
+            </div>
+
+            <div class="form-group">
+              <label for="durationHours">Durée (heures) <span>*</span></label>
+
+              <input
+                id="durationHours"
+                type="number"
+                min="1"
+                formControlName="durationHours"
+                placeholder="Ex : 20"
+              >
+
+              @if (formationForm.get('durationHours')?.touched && formationForm.get('durationHours')?.invalid) {
+                <small class="field-error">
+                  La durée doit être supérieure ou égale à 1.
+                </small>
+              }
+            </div>
+
+          </div>
+
+          <!-- Catégorie -->
+          <div class="form-group">
+            <label for="categoryId">Catégorie <span>*</span></label>
+
+            <select id="categoryId" formControlName="categoryId">
+              <option [ngValue]="null">Sélectionner une catégorie</option>
+
+              @for (category of categories; track category.id) {
+                <option [ngValue]="category.id">
+                  {{ category.name }}
+                </option>
+              }
+            </select>
+
+            @if (formationForm.get('categoryId')?.touched && formationForm.get('categoryId')?.invalid) {
+              <small class="field-error">
+                Veuillez sélectionner une catégorie.
+              </small>
+            }
+          </div>
+
+          <!-- Message d'erreur général -->
+          @if (formError) {
+            <div class="form-error-message">
+              <i class="fas fa-exclamation-circle"></i>
+              {{ formError }}
+            </div>
+          }
+
+          <!-- Boutons -->
+          <div class="modal-actions">
+            <button
+              type="button"
+              class="cancel-button"
+              (click)="showFormModal = false"
+            >
+              Annuler
+            </button>
+
+            <button
+              type="submit"
+              class="save-button"
+              [disabled]="isSubmitting"
+            >
+              @if (isSubmitting) {
+                <i class="fas fa-spinner fa-spin"></i>
+                Enregistrement en cours...
+              } @else if (editingFormationId) {
+                <i class="fas fa-save"></i>
+                Enregistrer les modifications
+              } @else {
+                <i class="fas fa-plus"></i>
+                Ajouter la formation
+              }
+            </button>
+          </div>
+
+        </form>
+
+      </div>
+    </div>
+  }
+
+  @if (showDeleteModal && formationToDelete) {
+    <div class="modal-overlay">
+      <div class="delete-modal">
+
+        <div class="delete-icon">
+          <i class="fas fa-exclamation-triangle"></i>
+        </div>
+
+        <h2>Confirmer la suppression</h2>
+
+        <p>
+          Voulez-vous vraiment supprimer la formation
+          <strong>{{ formationToDelete.title }}</strong> ?
+        </p>
+
+        <p class="delete-warning">
+          Cette action est irréversible.
+        </p>
+
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="cancel-button"
+            (click)="closeDeleteModal()"
+          >
+            Annuler
+          </button>
+
+          <button
+            type="button"
+            class="confirm-delete-button"
+            [disabled]="isDeleting"
+            (click)="deleteFormation()"
+          >
+            @if (isDeleting) {
+              <i class="fas fa-spinner fa-spin"></i>
+              Suppression en cours...
+            } @else {
+              <i class="fas fa-trash-alt"></i>
+              Supprimer
+            }
+          </button>
+        </div>
+
+      </div>
+    </div>
+  }
+
+
+  <!-- Fenêtre d'ajout d'une catégorie -->
+  <div class="modal-overlay"
+      *ngIf="showCategoryModal"
+      (click)="closeCategoryModal()">
+
+    <div class="formation-modal category-modal"
+     (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <div>
+          <h2>Ajouter une catégorie</h2>
+          <p>Créez une nouvelle catégorie pour organiser les formations.</p>
+        </div>
+
+        <button class="close-modal"
+                type="button"
+                (click)="closeCategoryModal()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <form [formGroup]="categoryForm" (ngSubmit)="saveCategory()">
+
+        <div class="form-group">
+          <label for="categoryName">Nom de la catégorie *</label>
+
+          <input
+            id="categoryName"
+            type="text"
+            formControlName="name"
+            placeholder="Ex : Développement Web"
+          />
+
+          <small class="error-text"
+                *ngIf="categoryForm.get('name')?.touched &&
+                        categoryForm.get('name')?.hasError('required')">
+            Le nom de la catégorie est obligatoire.
+          </small>
+
+          <small class="error-text"
+                *ngIf="categoryForm.get('name')?.hasError('maxlength')">
+            Le nom ne doit pas dépasser 100 caractères.
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="categoryDescription">Description</label>
+
+          <textarea
+            id="categoryDescription"
+            formControlName="description"
+            rows="4"
+            placeholder="Décrivez brièvement cette catégorie..."
+          ></textarea>
+        </div>
+
+        <p class="form-error" *ngIf="categoryError">
+          {{ categoryError }}
+        </p>
+
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="cancel-button"
+            (click)="closeCategoryModal()"
+            [disabled]="isSubmittingCategory">
+            Annuler
+          </button>
+
+          <button
+            type="submit"
+            class="save-button"
+            [disabled]="isSubmittingCategory">
+            <i class="fas"
+              [ngClass]="isSubmittingCategory ? 'fa-spinner fa-spin' : 'fa-folder-plus'">
+            </i>
+            {{ isSubmittingCategory ? 'Enregistrement...' : 'Enregistrer la catégorie' }}
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+</div>

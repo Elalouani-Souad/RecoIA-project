@@ -46,6 +46,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
                 String email = jwtService.extractEmail(token);
                 String role = jwtService.extractRole(token);
+                System.out.println("JWT EMAIL = " + email);
+                System.out.println("JWT ROLE = " + role);
 
                 UsernamePasswordAuthenticationToken authentication =
                         new UsernamePasswordAuthenticationToken(
@@ -62,6 +64,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             }
 
         } catch (Exception e) {
+            System.out.println("ERREUR JWT = " + e.getMessage());
             SecurityContextHolder.clearContext();
         }
 

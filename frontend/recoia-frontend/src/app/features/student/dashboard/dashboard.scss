@@ -184,12 +184,16 @@
 }
 
 /* CARTE FORMATION */
+/* CARTE FORMATION */
 .formation-card {
   background: #ffffff;
   border: 1px solid #eeeaf5;
   border-radius: 15px;
   overflow: hidden;
   transition: transform 0.25s ease, box-shadow 0.25s ease;
+  display: flex;
+    flex-direction: column;
+    height: 100%;
 }
 
 .formation-card:hover {
@@ -226,6 +230,9 @@
 /* INFORMATIONS DE LA FORMATION */
 .formation-info {
   padding: 20px;
+  display: flex;
+    flex-direction: column;
+    flex: 1;
 }
 
 .formation-info h3 {
@@ -240,12 +247,13 @@
   font-size: 13px;
   line-height: 1.7;
   margin: 0 0 18px;
-  min-height: 44px;
 
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+min-height: calc(1.7em * 3);
+  max-height: calc(1.7em * 3);
 }
 
 /* NIVEAU ET DURÉE */
@@ -275,7 +283,7 @@
   width: 100%;
   padding: 11px 14px;
   box-sizing: border-box;
-
+  margin-top: auto;
   background: #9137c1;
   color: white;
 

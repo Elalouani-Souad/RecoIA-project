@@ -29,10 +29,18 @@ public class SecurityConfig {
 
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/actuator/health").permitAll()
+
+                        // Endpoints réservés aux administrateurs
+                        .requestMatchers("/api/recommendations/admin/**")
+                        .hasRole("ADMIN")
+
+                        // Endpoints accessibles aux étudiants et administrateurs
                 .requestMatchers(HttpMethod.GET, "/api/recommendations/**")
                     .hasAnyRole("STUDENT", "ADMIN")
+
                 .requestMatchers(HttpMethod.POST, "/api/recommendations/**")
                     .hasAnyRole("STUDENT", "ADMIN")
+
                 .anyRequest().authenticated()
             )
 

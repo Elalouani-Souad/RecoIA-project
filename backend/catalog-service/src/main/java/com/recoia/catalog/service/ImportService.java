@@ -38,6 +38,7 @@ public class ImportService {
     private final ImportBatchRepository importBatchRepository;
     private final CategoryRepository categoryRepository;
     private final FormationRepository formationRepository;
+    private final FileStorageService fileStorageService;
 
 
     // Vérifier le fichier CSV avant son importation (vérifie uniquement la structure générale du fichier)
@@ -87,7 +88,7 @@ public class ImportService {
             Set<String> headers = parser.getHeaderMap()
                     .keySet()
                     .stream()
-                    .map(header -> header.trim().toLowerCase(Locale.ROOT))
+                            .map(header -> header.replace("\uFEFF", "").trim().toLowerCase(Locale.ROOT))
                     .collect(Collectors.toSet());
 
             // Vérifier les colonnes manquantes
@@ -121,67 +122,116 @@ public class ImportService {
                 .get();
 
         try (BufferedReader reader = new BufferedReader(
-                    new InputStreamReader(
-                        file.getInputStream(),
-                        StandardCharsets.UTF_8
-                    ));
-            CSVParser parser = format.parse(reader)) {
+                        new InputStreamReader(
+                                        file.getInputStream(),
+                                        StandardCharsets.UTF_8
+                        ))) {
 
-            for (CSVRecord record : parser) {
+                // Supprimer le BOM éventuel au début du fichier
+                reader.mark(1);
 
-                try {
-                    // Récupérer les informations de la ligne
-                    String title = record.get("title").trim();
-                    String level = record.get("level").trim();
-                    String categoryName = record.get("categoryName").trim();
+                if (reader.read() != '\uFEFF') {
+                        reader.reset();
+                }
 
-                    String description = record.isMapped("description")
-                            ? record.get("description").trim()
-                            : null;
+                try (CSVParser parser = format.parse(reader)) {
 
-                    int durationHours = Integer.parseInt(
-                            record.get("durationHours").trim()
-                    );
+                        for (CSVRecord record : parser) {
 
-                    // Vérifier les données obligatoires
-                    if (title.isEmpty()
-                            || level.isEmpty()
-                            || categoryName.isEmpty()
-                            || durationHours <= 0) {
+                                try {
+                                        // Récupérer les informations de la ligne
+                                        String title = record.get("title").trim();
+                                        String level = record.get("level").trim();
+                                        String categoryName = record.get("categoryName").trim();
 
-                        throw new IllegalArgumentException(
-                                "Données obligatoires invalides."
-                        );
-                    }
+                                        String description = record.isMapped("description")
+                                                        ? record.get("description").trim()
+                                                        : null;
 
-                    // Rechercher la catégorie
-                    Category category = categoryRepository
-                            .findByNameIgnoreCase(categoryName)
-                            .orElseGet(() -> categoryRepository.save(
-                                    Category.builder()
-                                            .name(categoryName)
-                                            .build()
-                            ));
+                        String imageUrl = record.isMapped("imageUrl")
+                                        ? record.get("imageUrl").trim()
+                                        : null;
 
-                    // Créer la formation
-                    Formation formation = Formation.builder()
-                            .title(title)
-                            .description(description)
-                            .level(level)
-                            .durationHours(durationHours)
-                            .category(category)
-                            .build();
+                        if (imageUrl != null && imageUrl.isEmpty()) {
+                                imageUrl = null;
+                        }
 
-                    formationRepository.save(formation);
+                        // Traiter les chemins locaux
+                        if (imageUrl != null
+                                        && !imageUrl.startsWith("http://")
+                                        && !imageUrl.startsWith("https://")) {
 
-                    importedCount++;
+                                imageUrl = fileStorageService.storeLocalFile(imageUrl);
+                        }
+
+                        int durationHours = Integer.parseInt(
+                                        record.get("durationHours").trim());
+
+                        // Vérifier les données obligatoires
+                        if (title.isEmpty()
+                                        || level.isEmpty()
+                                        || categoryName.isEmpty()
+                                        || durationHours <= 0
+                                        || title.length() > 150
+                                        || level.length() > 50
+                                        || categoryName.length() > 100) {
+
+                                throw new IllegalArgumentException(
+                                                "Données obligatoires invalides ou longueur dépassée.");
+                        }
+
+                        Set<String> allowedLevels = Set.of(
+                                        "débutant",
+                                        "intermédiaire",
+                                        "avancé");
+
+                        if (!allowedLevels.contains(level.toLowerCase(Locale.ROOT))) {
+                                throw new IllegalArgumentException(
+                                                "Le niveau doit être Débutant, Intermédiaire ou Avancé.");
+                        }
+
+                        // Rechercher la catégorie
+                        Category category = categoryRepository
+                                        .findByNameIgnoreCase(categoryName)
+                                        .orElseGet(() -> categoryRepository.save(
+                                                        Category.builder()
+                                                                        .name(categoryName)
+                                                                        .build()));
+
+                        // Vérifier si la formation existe déjà dans cette catégorie
+                        boolean alreadyExists = formationRepository
+                                        .existsByTitleIgnoreCaseAndCategoryId(
+                                                        title,
+                                                        category.getId());
+
+                        if (alreadyExists) {
+                                throw new IllegalArgumentException(
+                                                "Cette formation existe déjà dans cette catégorie.");
+                        }
+
+                        // Créer la formation
+                        Formation formation = Formation.builder()
+                                        .title(title)
+                                        .description(description)
+                                        .imageUrl(imageUrl)
+                                        .level(level)
+                                        .durationHours(durationHours)
+                                        .category(category)
+                                        .build();
+
+                        formationRepository.save(formation);
+
+                        importedCount++;
 
                 } catch (IllegalArgumentException e) {
 
-                    // Rejeter cette ligne et continuer
-                    rejectedCount++;
+                        // Rejeter cette ligne et continuer
+                        rejectedCount++;
+                                System.out.println(
+                                                "Ligne CSV rejetée : " + e.getMessage());
+                        }
                 }
-            }
+        }
         }
 
         // Enregistrer le bilan de l'importation

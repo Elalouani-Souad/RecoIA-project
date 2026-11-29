@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.UUID;
+import java.util.Locale;
 import java.util.Set;
 
 @Service
@@ -54,6 +55,59 @@ public class FileStorageService {
         Files.copy(file.getInputStream(), targetLocation);
 
         // Retourner le chemin à enregistrer dans MySQL
+        return "/uploads/" + fileName;
+    }
+
+    public String storeLocalFile(String localFilePath) throws IOException {
+
+        if (localFilePath == null || localFilePath.isBlank()) {
+            throw new IllegalArgumentException("Le chemin de l'image est vide.");
+        }
+
+        // Récupérer le fichier local
+        Path sourcePath = Paths.get(localFilePath.trim())
+                .toAbsolutePath()
+                .normalize();
+
+        // Vérifier que le fichier existe
+        if (!Files.exists(sourcePath) || !Files.isRegularFile(sourcePath)) {
+            throw new IllegalArgumentException(
+                    "L'image spécifiée est introuvable.");
+        }
+
+        // Vérifier la taille (maximum 5 Mo)
+        long fileSize = Files.size(sourcePath);
+
+        if (fileSize > 5 * 1024 * 1024) {
+            throw new IllegalArgumentException(
+                    "L'image ne doit pas dépasser 5 Mo.");
+        }
+
+        // Vérifier le format
+        String extension = getFileExtension(sourcePath.getFileName().toString())
+                .toLowerCase(Locale.ROOT);
+
+        if (!ALLOWED_EXTENSIONS.contains(extension)) {
+            throw new IllegalArgumentException(
+                    "Format non autorisé. Utilisez JPG, JPEG, PNG ou WEBP.");
+        }
+
+        // Créer le dossier de stockage
+        Path uploadPath = Paths.get(uploadDir)
+                .toAbsolutePath()
+                .normalize();
+
+        Files.createDirectories(uploadPath);
+
+        // Générer un nom unique
+        String fileName = UUID.randomUUID() + extension;
+
+        // Copier l'image dans le dossier uploads
+        Path targetLocation = uploadPath.resolve(fileName);
+
+        Files.copy(sourcePath, targetLocation);
+
+        // Retourner le chemin à enregistrer dans la base de données
         return "/uploads/" + fileName;
     }
 

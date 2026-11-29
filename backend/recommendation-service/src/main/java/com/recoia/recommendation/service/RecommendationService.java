@@ -7,8 +7,9 @@ import com.recoia.recommendation.client.UserClient;
 import com.recoia.recommendation.repository.RecommendationBatchRepository;
 import com.recoia.recommendation.repository.RecommendationRepository;
 
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
-
+import com.recoia.recommendation.dto.MostRecommendedFormationResponse;
 import com.recoia.catalog.grpc.FormationListResponse;
 import com.recoia.catalog.grpc.FormationMessage;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -90,11 +91,31 @@ public class RecommendationService {
         prompt.append("Domaine d'études : ")
                 .append(profile.getFieldOfStudy()).append("\n");
 
-        prompt.append("Catégories préférées (IDs) : ")
-                .append(interests.stream()
-                        .map(StudentInterest::getCategoryId)
-                        .toList())
-                .append("\n\n");
+        // Récupérer les noms des catégories à partir des formations
+        Map<Long, String> categoryMap = new HashMap<>();
+
+        for (FormationMessage formation : formations.getFormationsList()) {
+                categoryMap.put(
+                                formation.getCategoryId(),
+                                formation.getCategoryName());
+        }
+
+        // Afficher les catégories sélectionnées avec leurs noms
+        prompt.append("Centres d'intérêt sélectionnés :\n");
+
+        for (StudentInterest interest : interests) {
+                Long categoryId = interest.getCategoryId();
+
+                prompt.append("- ")
+                                .append(categoryMap.getOrDefault(
+                                                categoryId,
+                                                "Catégorie inconnue"))
+                                .append(" (ID : ")
+                                .append(categoryId)
+                                .append(")\n");
+        }
+
+        prompt.append("\n");
 
         prompt.append("Favoris : ").append(favorites).append("\n");
 
@@ -119,32 +140,89 @@ public class RecommendationService {
                     .append(formation.getCategoryName()).append("\n\n");
         }
 
+
         prompt.append("""
-                Analyse toutes ces informations et recommande au maximum 5 formations.
+                Analyse le profil de l'étudiant et sélectionne les formations les plus pertinentes en tenant compte de l'ensemble de ses informations.
 
-                Règles importantes pour personnaliser les recommandations :
+                RÈGLES PRIORITAIRES DE SÉLECTION :
 
-                1. FAVORIS :
-                Privilégie les formations ajoutées aux favoris par l'étudiant
-                pour identifier ses centres d'intérêt.
+                1. CENTRES D'INTÉRÊT :
+                Les catégories sélectionnées par l'étudiant constituent le critère
+                de priorité le plus élevé.
 
-                2. HISTORIQUE DE CONSULTATION :
-                Utilise les formations consultées pour mieux comprendre
-                les sujets qui intéressent l'étudiant.
+                Privilégie fortement les formations appartenant aux catégories
+                choisies par l'étudiant.
 
-                3. FEEDBACKS :
-                - ACCEPTED : l'étudiant a accepté cette recommandation.
-                Privilégie les formations similaires dans les prochaines recommandations.
-                - REJECTED : l'étudiant a rejeté cette recommandation.
-                Évite de recommander à nouveau cette formation.
+                2. DOMAINE D'ÉTUDES :
+                Le domaine d'études est une information complémentaire importante.
+                Il s'agit d'un texte libre renseigné par l'étudiant et non d'une
+                catégorie du catalogue.
 
-                4. PROFIL ET INTÉRÊTS :
-                Privilégie les formations correspondant au domaine,
-                au niveau d'études et aux catégories préférées de l'étudiant.
+                Utilise ce domaine pour identifier les formations qui peuvent
+                contribuer à son parcours académique ou professionnel.
 
-                5. ÉQUILIBRE :
-                Combine toutes les informations disponibles.
-                Ne te base pas uniquement sur un seul critère.
+                Tu peux recommander des formations appartenant à d'autres
+                catégories que ses centres d'intérêt si elles sont réellement
+                pertinentes par rapport à son domaine d'études.
+
+                3. COMBINAISON DES CRITÈRES :
+                Privilégie les formations qui correspondent simultanément aux
+                centres d'intérêt et au domaine d'études.
+
+                Une formation correspondant aux centres d'intérêt doit être
+                privilégiée.
+
+                Une formation située dans une autre catégorie peut également
+                être recommandée si son contenu est pertinent pour le domaine
+                d'études de l'étudiant.
+
+                Évite les formations sans lien réel avec les centres d'intérêt,
+                le domaine d'études ou les activités de l'étudiant.
+
+                4. NIVEAU D'ÉTUDES :
+                Prends en considération le niveau d'études de l'étudiant afin
+                de proposer des formations adaptées à ses connaissances et
+                à son parcours.
+
+                5. FAVORIS ET HISTORIQUE :
+                Utilise les favoris et l'historique de consultation pour
+                identifier les sujets et les domaines qui intéressent davantage
+                l'étudiant.
+
+                Privilégie les formations similaires aux formations qu'il a
+                ajoutées à ses favoris ou consultées, lorsqu'elles sont
+                pertinentes pour son profil.
+
+                6. FEEDBACKS :
+                - ACCEPTED : renforce la priorité des formations similaires
+                à celles que l'étudiant a acceptées.
+                - REJECTED : exclue la formation rejetée des recommandations.
+
+                7. NOMBRE DE RECOMMANDATIONS :
+                Retourne au maximum 5 formations.
+
+                Tu peux retourner moins de 5 formations si les autres ne sont
+                pas suffisamment pertinentes.
+
+                Ne complète jamais artificiellement la liste pour atteindre
+                5 recommandations.
+
+                Si aucune formation ne correspond aux critères, retourne [].
+
+                8. VALIDITÉ :
+                Utilise uniquement les identifiants des formations disponibles.
+
+                Ne recommande pas une formation inexistante ou rejetée.
+
+                N'invente aucune information concernant les formations.
+
+                9. SCORES :
+                Attribue à chaque formation un score compris entre 0 et 1
+                reflétant sa pertinence globale par rapport au profil,
+                aux intérêts et aux activités de l'étudiant.
+
+                Les formations les plus pertinentes doivent obtenir
+                les scores les plus élevés.
 
                 Retourne uniquement un tableau JSON valide, sans Markdown,
                 avec cette structure :
@@ -157,10 +235,11 @@ public class RecommendationService {
                 }
                 ]
 
-                Le score doit être compris entre 0 et 1.
-                Utilise uniquement les identifiants des formations disponibles.
-                Ne recommande pas une formation inexistante.
+                L'explication doit être personnalisée et préciser brièvement
+                pourquoi la formation correspond au profil de l'étudiant.
+
                 """);
+
 
 
         return prompt.toString();
@@ -222,7 +301,12 @@ public class RecommendationService {
 
     // Jackson transforme automatiquement le tableau JSON en :List<GroqRecommendation>
     private List<GroqRecommendation> parseGroqResponse(String response)
-            throws Exception {
+                    throws Exception {
+
+            if (response == null || response.isBlank()) {
+                    throw new IllegalStateException(
+                                    "Groq n'a retourné aucune recommandation. Veuillez réessayer plus tard.");
+            }
 
         return objectMapper.readValue(
                 response,
@@ -474,6 +558,46 @@ public class RecommendationService {
         }
 
         return responses;
+    }
+
+    // Récupérer les 5 formations les plus recommandées
+    public List<MostRecommendedFormationResponse> getMostRecommendedFormations() {
+
+            // 1. Récupérer les 5 formations les plus recommandées depuis la BDD
+            List<Object[]> statistics = recommendationRepository
+                            .findMostRecommendedFormations(PageRequest.of(0, 5));
+
+            // 2. Récupérer les formations du catalogue via gRPC
+            FormationListResponse formations = catalogGrpcClient.getAllFormations();
+
+            // 3. Associer chaque formation à son identifiant
+            Map<Long, FormationMessage> formationMap = new HashMap<>();
+
+            for (FormationMessage formation : formations.getFormationsList()) {
+                    formationMap.put(formation.getId(), formation);
+            }
+
+            // 4. Construire la liste des statistiques
+            List<MostRecommendedFormationResponse> responses = new ArrayList<>();
+
+            for (Object[] row : statistics) {
+
+                    Long formationId = ((Number) row[0]).longValue();
+                    long total = ((Number) row[1]).longValue();
+
+                    FormationMessage formation = formationMap.get(formationId);
+
+                    // Ignorer les formations absentes du catalogue
+                    if (formation != null) {
+
+                            responses.add(new MostRecommendedFormationResponse(
+                                            formationId,
+                                            formation.getTitle(),
+                                            total));
+                    }
+            }
+
+            return responses;
     }
 
 }
